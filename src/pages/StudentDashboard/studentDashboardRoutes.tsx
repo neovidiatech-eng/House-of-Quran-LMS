@@ -9,7 +9,8 @@ import {
   ClipboardList,
   User,
   MessageSquare,
-  Send
+  Send,
+  AlertCircle
 } from 'lucide-react';
 
 export interface StudentRouteConfig {
@@ -34,6 +35,7 @@ const ProfilePage = lazyWithRetry(() => import('../../features/student/pages/Pro
 const LMSCoursesPage = lazyWithRetry(() => import('../../features/student/pages/LMSCourses/LMSCourses'));
 const ChatPage = lazyWithRetry(() => import('../../features/student/pages/Chat'));
 const RequestsPage = lazyWithRetry(() => import('../../features/student/pages/Requests'));
+const NotificationsPage = lazyWithRetry(() => import('../../features/admin/pages/Notifications'));
 
 export const studentDashboardRoutes: StudentRouteConfig[] = [
   {
@@ -120,5 +122,12 @@ export const studentDashboardRoutes: StudentRouteConfig[] = [
     icon: Send,
     path: 'requests',
     element: <RequestsPage />,
+  },
+    {
+    id: 'notifications',
+    label: 'sidebar_notifications',
+    icon: AlertCircle,
+    path: 'notifications',
+    element: <NotificationsPage />,
   },
 ];

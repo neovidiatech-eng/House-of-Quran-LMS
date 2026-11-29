@@ -9,7 +9,8 @@ import {
   Play,
   Calendar,
   ClipboardList,
-  AlertTriangle
+  AlertTriangle,
+  AlertCircle
 } from 'lucide-react';
 import { RouteConfig } from '../../components/constants/dashboardRoutes';
 
@@ -28,7 +29,9 @@ const StudentsPage = lazyWithRetry(() => import('../../features/teacher/pages/St
 const ChatPage = lazyWithRetry(() => import('../../features/teacher/pages/Chat'));
 const RequestsPage = lazyWithRetry(() => import('../../features/teacher/pages/Requests'));
 const ViolationsPage = lazyWithRetry(() => import('../../features/teacher/pages/Violations'));
-const DailyQuranPage = lazyWithRetry(() => import('../../features/teacher/pages/DailyQuran'))
+const DailyQuranPage = lazyWithRetry(() => import('../../features/teacher/pages/DailyQuran'));
+const NotificationsPage = lazyWithRetry(() => import('../../features/admin/pages/Notifications'));
+
 export const teacherDashboardRoutes: RouteConfig[] = [
   {
     id: 'dashboard',
@@ -129,5 +132,12 @@ export const teacherDashboardRoutes: RouteConfig[] = [
     icon: User,
     path: 'profile',
     element: <ProfilePage />,
+  },
+    {
+    id: 'notifications',
+    label: 'sidebar_notifications',
+    icon: AlertCircle,
+    path: 'notifications',
+    element: <NotificationsPage />,
   },
 ];

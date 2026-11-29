@@ -73,6 +73,7 @@ const SettingsPage = lazyWithRetry(() => import("../../features/admin/pages/Sett
 const RolesPage = lazyWithRetry(() => import("../../features/admin/pages/Roles"));
 const ViolationsPage = lazyWithRetry(() => import("../../features/admin/pages/Violations"));
 const RanksPage = lazyWithRetry(() => import("../../features/admin/pages/Ranks"));
+const NotificationsPage = lazyWithRetry(() => import("../../features/admin/pages/Notifications"));
 
 const ModeratorsPage = lazyWithRetry(() => import("../../features/admin/pages/ModeratorsRequests"));
 
@@ -324,6 +325,13 @@ export const adminDashboardRoutes: RouteConfig[] = [
     icon: AlertCircle,
     path: "violations",
     element: <ViolationsPage />,
+  },
+    {
+    id: "notifications",
+    label: "sidebar_notifications",
+    icon: AlertCircle,
+    path: "notifications",
+    element: <NotificationsPage />,
   },
   {
     id: "settings",

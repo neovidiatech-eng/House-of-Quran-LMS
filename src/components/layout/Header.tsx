@@ -1,9 +1,11 @@
-import { Menu, User, LogOut, ChevronDown } from "lucide-react";
+import { Menu, User, LogOut, ChevronDown, Bell, Check, CheckCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useSettings } from "../../contexts/SettingsContext";
 import { disconnectSocket } from "../../utils/socket";
 import ThemeToggle from "../ui/ThemeToggle";
+import { useNotifications, useMarkNotificationAsRead, useMarkAllNotificationsAsRead, useDeleteNotification } from "../../hooks/useNotifications";
+import { useNavigate } from "react-router-dom";
 interface HeaderProps {
   onMenuClick: () => void;
   userRole: "admin" | "teacher" | "student" | "parent" | "supervisor";
@@ -20,7 +22,9 @@ export default function Header({
 }: HeaderProps) {
   const { language, toggleLanguage, t } = useLanguage();
   const { settings } = useSettings();
+  const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const navigate = useNavigate();
   const isRtl = language === "ar";
   const academyName = language === "ar" ? t("academyName") : settings.name;
 
@@ -32,14 +36,14 @@ export default function Header({
     supervisor: { ar: "لوحة المشرف", en: "Supervisor Panel" },
   };
 
-  // const { data: notificationsData } = useNotifications();
-  // const { mutate: markAsRead } = useMarkNotificationAsRead();
-  // const { mutate: markAllAsRead } = useMarkAllNotificationsAsRead();
-  // const { mutate: deleteNotif } = useDeleteNotification();
+  const { data: notificationsData } = useNotifications();
+  const { mutate: markAsRead } = useMarkNotificationAsRead();
+  const { mutate: markAllAsRead } = useMarkAllNotificationsAsRead();
+  const { mutate: deleteNotif } = useDeleteNotification();
 
-  // const serverNotifications = notificationsData?.data?.notifications || [];
-  // const displayedNotifications = serverNotifications.slice(0, 3);
-  // const unreadCount = notificationsData?.data?.unreadCount || 0;
+  const serverNotifications = notificationsData?.data?.notifications || [];
+  const displayedNotifications = serverNotifications.slice(0, 3);
+  const unreadCount = notificationsData?.data?.unreadCount || 0;
 
   const handleLogout = () => {
     disconnectSocket();
@@ -127,7 +131,7 @@ export default function Header({
           >
             {language === "ar" ? "English" : "العربية"}
           </button>
-          {/* <div className="relative">
+           <div className="relative">
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors relative"
@@ -218,7 +222,7 @@ export default function Header({
                   </div>
                 </>
               )}
-            </div> */}
+            </div> 
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
