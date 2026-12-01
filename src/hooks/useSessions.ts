@@ -50,6 +50,7 @@ export const useEndSession = () => {
     mutationFn: (id: string) => endSessionForAll(id),
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
+      queryClient.invalidateQueries({ queryKey: ["schedules"] });
       message.success(data?.message ?? "تم إنهاء الجلسة للجميع");
     },
     onError: (error: any) => {

@@ -43,23 +43,14 @@ export default function Sessions() {
 
   const isSessionCompletedOrEnded = (session: Schedule) => {
     const status = session.status?.toLowerCase();
-    if (status === 'completed' || status === 'cancelled' || status === 'ended') {
-      return true;
-    }
-    if (session.end_time) {
-      const end = new Date(session.end_time);
-      if (!isNaN(end.getTime()) && now > end) {
-        return true;
-      }
-    }
-    return false;
+    return status === 'completed' || status === 'cancelled' || status === 'ended';
   };
 
-  const isJoinable = (startTime: string, endTime: string, _link?: string) => {
+  const isJoinable = (startTime: string, _endTime?: string, _link?: string) => {
+    if (!startTime) return false;
     const start = new Date(startTime);
-    const end = new Date(endTime);
     const fiveMinutesBefore = new Date(start.getTime() - 300000);
-    return now >= fiveMinutesBefore && now <= end;
+    return now >= fiveMinutesBefore;
   };
 
   const isEndable = (startTime: string) => {

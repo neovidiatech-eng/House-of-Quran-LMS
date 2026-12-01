@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Eye, Plus, Video, Clock, Calendar, History, ListFilter, Star } from 'lucide-react';
+import { Search, Eye, Plus, Video, Clock, Calendar, History, ListFilter, Star, PhoneOff } from 'lucide-react';
 import Pagination from '../../../components/ui/Pagination';
 import { useTranslation } from 'react-i18next';
 import ViewSessionModal from '../../../components/modals/ViewSessionModal';
@@ -12,7 +12,7 @@ import CreateRequestModal from '../../../components/modals/CreateRequestModal';
 import FeedbackModal from '../components/FeedbackModal';
 import ViolationGuidelinesModal from '../../../components/modals/ViolationGuidelinesModal';
 import { leaveSession } from '../../../services/SessionsServices';
-import { Tooltip } from 'antd';
+import { Tooltip, Popconfirm } from 'antd';
 import JitsiMeetingModal, { JitsiRoomData } from '../../../components/modals/JitsiMeetingModal';
 
 
@@ -39,6 +39,7 @@ export default function Sessions() {
 
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [sessionForRequest, setSessionForRequest] = useState<Schedule | null>(null);
+  const [endingSessionId, setEndingSessionId] = useState<string | null>(null);
 
   // Update current time every 30 seconds to refresh "Join" button state
   useEffect(() => {
@@ -48,23 +49,14 @@ export default function Sessions() {
 
   const isSessionCompletedOrEnded = (session: Schedule) => {
     const status = session.status?.toLowerCase();
-    if (status === 'completed' || status === 'cancelled' || status === 'ended') {
-      return true;
-    }
-    if (session.end_time) {
-      const end = new Date(session.end_time);
-      if (!isNaN(end.getTime()) && now > end) {
-        return true;
-      }
-    }
-    return false;
+    return status === 'completed' || status === 'cancelled' || status === 'ended';
   };
 
-  const isJoinable = (startTime: string, endTime: string, _link?: string) => {
+  const isJoinable = (startTime: string, _endTime?: string, _link?: string) => {
+    if (!startTime) return false;
     const start = new Date(startTime);
-    const end = new Date(endTime);
     const fiveMinutesBefore = new Date(start.getTime() - 300000);
-    return now >= fiveMinutesBefore && now <= end;
+    return now >= fiveMinutesBefore;
   };
 
   const isEndable = (startTime: string) => {
@@ -487,20 +479,69 @@ export default function Sessions() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-start">
-                        <button
-                          onClick={() => {
-                            setSessionToJoin(session);
-                            setIsGuidelinesModalOpen(true);
-                          }}
-                          disabled={isJoining || isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)}
-                          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium ${isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)
-                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
-                              : 'bg-green-600 text-white hover:bg-green-700 shadow-sm hover:shadow-md'
-                            } ${isJoining ? 'opacity-50 cursor-wait' : ''}`}
-                        >
-                          <Video className="w-4 h-4" />
-                          <span className="text-sm">{isJoining ? t('joining...') || 'Joining...' : t('joinSession')}</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              setSessionToJoin(session);
+                              setIsGuidelinesModalOpen(true);
+                            }}
+                            disabled={isJoining || isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium whitespace-nowrap ${isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)
+                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
+                                : 'bg-green-600 text-white hover:bg-green-700 shadow-sm hover:shadow-md'
+                              } ${isJoining ? 'opacity-50 cursor-wait' : ''}`}
+                          >
+                            <Video className="w-4 h-4" />
+                            <span className="text-sm">{isJoining ? t('joining...') || 'Joining...' : t('joinSession')}</span>
+                          </button>
+
+                          <Popconfirm
+                            title={language === 'ar' ? 'إنهاء الجلسة للجميع' : 'End Session for All'}
+                            description={
+                              language === 'ar'
+                                ? 'هل أنت متأكد من إنهاء هذه الجلسة للجميع؟'
+                                : 'Are you sure you want to end this session for everyone?'
+                            }
+                            onConfirm={async () => {
+                              try {
+                                setEndingSessionId(session.id);
+                                await endSession(session.id);
+                              } catch (error) {
+                                console.error('End session error:', error);
+                              } finally {
+                                setEndingSessionId(null);
+                              }
+                            }}
+                            okText={language === 'ar' ? 'نعم، إنهاء' : 'Yes, End'}
+                            cancelText={language === 'ar' ? 'إلغاء' : 'Cancel'}
+                            okButtonProps={{ danger: true, loading: endingSessionId === session.id }}
+                            disabled={
+                              endingSessionId === session.id ||
+                              isSessionCompletedOrEnded(session) ||
+                              !isJoinable(session.start_time, session.end_time, session.link)
+                            }
+                          >
+                            <button
+                              disabled={
+                                endingSessionId === session.id ||
+                                isSessionCompletedOrEnded(session) ||
+                                !isJoinable(session.start_time, session.end_time, session.link)
+                              }
+                              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium text-sm whitespace-nowrap ${
+                                isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)
+                                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
+                                  : 'bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md'
+                              } ${endingSessionId === session.id ? 'opacity-50 cursor-wait' : ''}`}
+                            >
+                              <PhoneOff className="w-4 h-4" />
+                              <span>
+                                {endingSessionId === session.id
+                                  ? (language === 'ar' ? 'جاري الإنهاء...' : 'Ending...')
+                                  : (t('endSession') || (language === 'ar' ? 'إنهاء الجلسة' : 'End Session'))}
+                              </span>
+                            </button>
+                          </Popconfirm>
+                        </div>
                       </td>
 
                       <td className="px-6 py-4 text-start">
