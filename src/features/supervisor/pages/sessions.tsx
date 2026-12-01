@@ -215,7 +215,8 @@ export default function Sessions() {
   }), [fromDate, toDate]);
   const { data: searchResults } = useSearchSchedules(debouncedSearch, currentPage, itemsPerPage, dateFilters);
 
-  const scheduleData: Schedule[] = searchResults?.data?.schedule ?? [];
+  const scheduleData: Schedule[] =
+    searchResults?.data?.schedules ?? (searchResults?.data as any)?.schedule ?? [];
 
   const groupedSchedules: Schedule[] = [];
   const seenParents = new Set<string>();
@@ -805,7 +806,7 @@ export default function Sessions() {
         isOpen={Boolean(activeMeeting)}
         onClose={() => setActiveMeeting(null)}
         roomData={activeMeeting?.roomData || null}
-        sessionTitle={activeMeeting?.session.title}
+        sessionTitle={activeMeeting?.session.title || undefined}
         isTeacher={false}
         onLeave={async () => {
           if (!activeMeeting?.session.id) return;

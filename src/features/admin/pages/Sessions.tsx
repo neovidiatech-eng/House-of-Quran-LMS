@@ -159,7 +159,8 @@ export default function Sessions() {
   }), [fromDate, toDate]);
   const { data: searchResults } = useSearchSchedules(debouncedSearch, currentPage, itemsPerPage, dateFilters);
 
-  const scheduleData: Schedule[] = searchResults?.data?.schedule ?? [];
+  const scheduleData: Schedule[] =
+    searchResults?.data?.schedules ?? (searchResults?.data as any)?.schedule ?? [];
 
   const groupedSchedules: Schedule[] = [];
   const seenParents = new Set<string>();

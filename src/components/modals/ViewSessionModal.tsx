@@ -45,9 +45,10 @@ export default function ViewSessionModal({
     if (!session?.parent_recurring_id) {
       return initialGroupedSessions || (session ? [session] : []);
     }
-    if (allSchedulesData?.data?.schedule) {
-      return allSchedulesData.data.schedule.filter(
-        (s) => s.parent_recurring_id === session.parent_recurring_id
+    const batchList = allSchedulesData?.data?.schedules ?? (allSchedulesData?.data as any)?.schedule;
+    if (batchList) {
+      return batchList.filter(
+        (s: Schedule) => s.parent_recurring_id === session.parent_recurring_id
       );
     }
     return initialGroupedSessions || [];

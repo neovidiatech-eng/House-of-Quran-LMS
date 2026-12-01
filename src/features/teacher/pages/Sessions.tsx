@@ -680,7 +680,7 @@ export default function Sessions() {
         isOpen={isRequestModalOpen}
         onClose={() => { setIsRequestModalOpen(false); setSessionForRequest(null); }}
         sessionId={sessionForRequest?.id}
-        sessionTitle={sessionForRequest?.title}
+        sessionTitle={sessionForRequest?.title || undefined}
       />
 
       <FeedbackModal
@@ -720,7 +720,7 @@ export default function Sessions() {
         isOpen={Boolean(activeMeeting)}
         onClose={() => setActiveMeeting(null)}
         roomData={activeMeeting?.roomData || null}
-        sessionTitle={activeMeeting?.session.title}
+        sessionTitle={activeMeeting?.session.title || undefined}
         isTeacher={true}
         onLeave={async () => {
           if (!activeMeeting?.session.id) return;

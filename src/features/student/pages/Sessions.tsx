@@ -355,7 +355,7 @@ const displaySchedules = scheduleData;
         isOpen={isRequestModalOpen}
         onClose={() => { setIsRequestModalOpen(false); setSessionForRequest(null); }}
         sessionId={sessionForRequest?.id}
-        sessionTitle={sessionForRequest?.title}
+        sessionTitle={sessionForRequest?.title || undefined}
       />
       <FeedbackModal
         visible={showFeedbackModal}
@@ -371,7 +371,7 @@ const displaySchedules = scheduleData;
         isOpen={Boolean(activeMeeting)}
         onClose={() => setActiveMeeting(null)}
         roomData={activeMeeting?.roomData || null}
-        sessionTitle={activeMeeting?.session.title}
+        sessionTitle={activeMeeting?.session.title || undefined}
         isTeacher={false}
         onLeave={async () => {
           if (!activeMeeting?.session.id) return;
