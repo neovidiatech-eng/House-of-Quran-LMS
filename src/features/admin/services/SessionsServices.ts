@@ -4,6 +4,8 @@ import { CreateRecurringSessionBody, CreateSessionBody, GetSessionsResponse, Upd
 interface ScheduleFilters {
     fromDate?: string;
     toDate?: string;
+    start_date?: string;
+    end_date?: string;
 }
 
 export const getAllSchedules = async (
@@ -15,8 +17,8 @@ export const getAllSchedules = async (
         params: {
             page,
             limit,
-            fromDate: filters.fromDate || undefined,
-            toDate: filters.toDate || undefined,
+            start_date: filters.start_date || filters.fromDate || undefined,
+            end_date: filters.end_date || filters.toDate || undefined,
         },
     });
     return response.data;
@@ -33,8 +35,8 @@ export const searchSchedules = async (
             search: searchTerm || undefined,
             page,
             limit,
-            fromDate: filters.fromDate || undefined,
-            toDate: filters.toDate || undefined,
+            start_date: filters.start_date || filters.fromDate || undefined,
+            end_date: filters.end_date || filters.toDate || undefined,
         },
     });
     return response.data;
