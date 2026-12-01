@@ -12,6 +12,9 @@ import {
   Loader2,
   Star,
   MessageSquare,
+  Activity,
+  LogIn,
+  LogOut,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Schedule } from "../../types/scheduales";
@@ -455,6 +458,145 @@ export default function ViewSessionModal({
             )}
 
             {/* Session Logs */}
+            <div className="mt-6 space-y-3">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <Activity className="w-4 h-4 text-indigo-500" />
+                {language === "ar" ? "سجل الحضور والانصراف" : "Session Logs"}
+              </h3>
+
+              {!session.scheduleLogs ? (
+                <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center text-xs text-gray-400">
+                  {language === "ar"
+                    ? "لا توجد سجلات حضور لهذه الجلسة"
+                    : "No attendance logs available for this session"}
+                </div>
+              ) : (
+                (() => {
+                  const logs = session.scheduleLogs;
+                  const formatLogTime = (iso: string | null) => {
+                    if (!iso) return language === "ar" ? "لم يُسجل" : "—";
+                    const d = new Date(iso);
+                    if (isNaN(d.getTime())) return iso;
+                    return d.toLocaleTimeString(
+                      language === "ar" ? "ar-EG" : "en-US",
+                      { hour: "2-digit", minute: "2-digit", second: "2-digit" }
+                    );
+                  };
+                  const formatLogDuration = (mins: number | null) => {
+                    if (mins === null || mins === undefined) return "—";
+                    const rounded = Math.round(mins * 10) / 10;
+                    return `${rounded} ${language === "ar" ? "دقيقة" : "min"}`;
+                  };
+
+                  const logEntries = [
+                    {
+                      key: "student",
+                      label: language === "ar" ? "الطالب" : "Student",
+                      joinTime: logs.joinTime_student,
+                      leaveTime: logs.leaveTime_student,
+                      duration: logs.duration_student,
+                      badge: logs.isStudentAttended
+                        ? {
+                            text: language === "ar" ? "حضر" : "Attended",
+                            className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                          }
+                        : {
+                            text: language === "ar" ? "لم يحضر" : "Absent",
+                            className: "bg-gray-100 text-gray-500 border-gray-200",
+                          },
+                    },
+                    {
+                      key: "teacher",
+                      label: language === "ar" ? "المعلم" : "Teacher",
+                      joinTime: logs.joinTime_teacher,
+                      leaveTime: logs.leaveTime_teacher,
+                      duration: logs.duration_teacher,
+                      badge: logs.isTeacherLate
+                        ? {
+                            text: language === "ar" ? "متأخر" : "Late",
+                            className: "bg-amber-50 text-amber-700 border-amber-200",
+                          }
+                        : logs.joinTime_teacher
+                        ? {
+                            text: language === "ar" ? "في الموعد" : "On Time",
+                            className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                          }
+                        : null,
+                    },
+                    {
+                      key: "moderator",
+                      label: language === "ar" ? "المشرف" : "Supervisor",
+                      joinTime: logs.joinTime_moderator,
+                      leaveTime: logs.leaveTime_moderator,
+                      duration: null,
+                      badge: logs.joinTime_moderator
+                        ? {
+                            text: language === "ar" ? "دخل الجلسة" : "Joined",
+                            className: "bg-indigo-50 text-indigo-700 border-indigo-200",
+                          }
+                        : null,
+                    },
+                  ];
+
+                  return (
+                    <div className="grid grid-cols-1 gap-3">
+                      {logEntries.map((entry) => (
+                        <div
+                          key={entry.key}
+                          className="bg-gray-50 rounded-2xl p-4 border border-gray-100"
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="text-xs font-bold text-gray-900">
+                              {entry.label}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              {entry.duration !== null && (
+                                <span className="text-[11px] font-semibold text-gray-600 bg-white px-2 py-0.5 rounded-lg border border-gray-200">
+                                  {formatLogDuration(entry.duration)}
+                                </span>
+                              )}
+                              {entry.badge && (
+                                <span
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${entry.badge.className}`}
+                                >
+                                  {entry.badge.text}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3 text-xs">
+                            <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-gray-100">
+                              <LogIn className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-[10px] text-gray-400 font-medium">
+                                  {language === "ar" ? "وقت الدخول" : "Join Time"}
+                                </p>
+                                <p className="font-semibold text-gray-800 truncate" dir="ltr">
+                                  {formatLogTime(entry.joinTime)}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-gray-100">
+                              <LogOut className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-[10px] text-gray-400 font-medium">
+                                  {language === "ar" ? "وقت الخروج" : "Leave Time"}
+                                </p>
+                                <p className="font-semibold text-gray-800 truncate" dir="ltr">
+                                  {formatLogTime(entry.leaveTime)}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()
+              )}
+            </div>
           </div>
 
           {/* Right Column - Recurring Sessions / Other Sessions */}
