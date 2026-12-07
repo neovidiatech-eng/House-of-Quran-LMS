@@ -69,6 +69,7 @@ const FeedbackPage = lazyWithRetry(() => import("../../features/admin/pages/Feed
 
 const SubjectsPage = lazyWithRetry(() => import("../../features/admin/pages/Subjects"));
 const LMSCoursesPage = lazyWithRetry(() => import("../../features/admin/pages/LMSCourses/LMSCourses"));
+const LMSBooksPage = lazyWithRetry(() => import("../../features/admin/pages/LMSCourses/LMSBooks"));
 const SettingsPage = lazyWithRetry(() => import("../../features/admin/pages/Settings"));
 const RolesPage = lazyWithRetry(() => import("../../features/admin/pages/Roles"));
 const ViolationsPage = lazyWithRetry(() => import("../../features/admin/pages/Violations"));
@@ -97,6 +98,13 @@ export const adminDashboardRoutes: RouteConfig[] = [
         icon: Play,
         path: "lms-courses",
         element: <LMSCoursesPage />,
+      },
+      {
+        id: "lms-books",
+        label: "Quranic Books",
+        icon: Book,
+        path: "lms-books",
+        element: <LMSBooksPage />,
       },
     ],
   },
