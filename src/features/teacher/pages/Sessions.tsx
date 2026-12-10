@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Eye, Plus, Video, Clock, Calendar, History, ListFilter, Star, PhoneOff } from 'lucide-react';
+import { Search, Eye, Plus, Video, Clock, Calendar, History, ListFilter, Star } from 'lucide-react';
 import Pagination from '../../../components/ui/Pagination';
 import { useTranslation } from 'react-i18next';
 import ViewSessionModal from '../../../components/modals/ViewSessionModal';
@@ -12,7 +12,7 @@ import CreateRequestModal from '../../../components/modals/CreateRequestModal';
 import FeedbackModal from '../components/FeedbackModal';
 import ViolationGuidelinesModal from '../../../components/modals/ViolationGuidelinesModal';
 import { leaveSession } from '../../../services/SessionsServices';
-import { Tooltip, Popconfirm } from 'antd';
+import { Tooltip } from 'antd';
 import JitsiMeetingModal, { JitsiRoomData } from '../../../components/modals/JitsiMeetingModal';
 
 
@@ -39,7 +39,6 @@ export default function Sessions() {
 
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [sessionForRequest, setSessionForRequest] = useState<Schedule | null>(null);
-  const [endingSessionId, setEndingSessionId] = useState<string | null>(null);
 
   // Update current time every 30 seconds to refresh "Join" button state
   useEffect(() => {
@@ -495,52 +494,6 @@ export default function Sessions() {
                             <span className="text-sm">{isJoining ? t('joining...') || 'Joining...' : t('joinSession')}</span>
                           </button>
 
-                          <Popconfirm
-                            title={language === 'ar' ? 'إنهاء الجلسة للجميع' : 'End Session for All'}
-                            description={
-                              language === 'ar'
-                                ? 'هل أنت متأكد من إنهاء هذه الجلسة للجميع؟'
-                                : 'Are you sure you want to end this session for everyone?'
-                            }
-                            onConfirm={async () => {
-                              try {
-                                setEndingSessionId(session.id);
-                                await endSession(session.id);
-                              } catch (error) {
-                                console.error('End session error:', error);
-                              } finally {
-                                setEndingSessionId(null);
-                              }
-                            }}
-                            okText={language === 'ar' ? 'نعم، إنهاء' : 'Yes, End'}
-                            cancelText={language === 'ar' ? 'إلغاء' : 'Cancel'}
-                            okButtonProps={{ danger: true, loading: endingSessionId === session.id }}
-                            disabled={
-                              endingSessionId === session.id ||
-                              isSessionCompletedOrEnded(session) ||
-                              !isJoinable(session.start_time, session.end_time, session.link)
-                            }
-                          >
-                            <button
-                              disabled={
-                                endingSessionId === session.id ||
-                                isSessionCompletedOrEnded(session) ||
-                                !isJoinable(session.start_time, session.end_time, session.link)
-                              }
-                              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium text-sm whitespace-nowrap ${
-                                isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)
-                                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
-                                  : 'bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md'
-                              } ${endingSessionId === session.id ? 'opacity-50 cursor-wait' : ''}`}
-                            >
-                              <PhoneOff className="w-4 h-4" />
-                              <span>
-                                {endingSessionId === session.id
-                                  ? (language === 'ar' ? 'جاري الإنهاء...' : 'Ending...')
-                                  : (t('endSession') || (language === 'ar' ? 'إنهاء الجلسة' : 'End Session'))}
-                              </span>
-                            </button>
-                          </Popconfirm>
                         </div>
                       </td>
 
