@@ -4,7 +4,6 @@ import {
   Clock,
   User,
   GraduationCap,
-  Video,
   FileText,
   ExternalLink,
   Repeat,
@@ -44,7 +43,7 @@ export default function ViewSessionModal({
 
   const { data: allSchedulesData, isLoading: isFetchingBatch } = useGetBatchSchedules(session?.parent_recurring_id, isOpen);
 
-  const groupedSessions = useMemo(() => {
+  const groupedSessions = useMemo<Schedule[]>(() => {
     if (!session?.parent_recurring_id) {
       return initialGroupedSessions || (session ? [session] : []);
     }

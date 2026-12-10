@@ -4,7 +4,7 @@ import i18n from "../../i18n";
 import { message, Modal } from "antd";
 
 const api = axios.create({
-  baseURL: baseURL,
+  baseURL: "https://api.bayt-alquran.net",
   timeout: 300000,
   headers: {
 

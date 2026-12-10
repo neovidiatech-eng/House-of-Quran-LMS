@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Search, Plus, Eye, Trash2, Edit, RefreshCw } from "lucide-react";
+import { Search, Plus, Eye, Trash2, Edit, RefreshCw, Video } from "lucide-react";
 import Pagination from "../../../components/ui/Pagination";
 import { useTranslation } from "react-i18next";
 import {
@@ -23,6 +23,9 @@ import {
 import { useSubjects } from "../hooks/useSubjects";
 import { Subject } from "../../../types/subject";
 import { Tooltip } from "antd";
+import { useJoinToSession, useEndSession } from "../../../hooks/useSessions";
+import { leaveSession } from "../../../services/SessionsServices";
+import JitsiMeetingModal, { JitsiRoomData } from "../../../components/modals/JitsiMeetingModal";
 
 export default function Sessions() {
   const { t, i18n } = useTranslation();
@@ -38,13 +41,41 @@ export default function Sessions() {
   const [selectedSession, setSelectedSession] = useState<Schedule | null>(null);
   const [groupedSessions, setGroupedSessions] = useState<Schedule[]>([]);
   const [sessionToDelete, setSessionToDelete] = useState<Schedule | null>(null);
+  const [now, setNow] = useState(new Date());
+  const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null);
+  const [activeMeeting, setActiveMeeting] = useState<{ session: Schedule; roomData: JitsiRoomData } | null>(null);
 
   const createSchedule = useCreateSchedule();
   const createRecurringSchedule = useCreateRecurringSchedule();
   const updateSchedule = useUpdateSchedule();
   const deleteSchedule = useDeleteSchedule();
   const syncStatus = useSyncStatus();
+  const { mutateAsync: joinToSession } = useJoinToSession();
+  const { mutateAsync: endSession } = useEndSession();
   // const deleteGroupedSchedule = useDeleteGroupedSchedule();
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const isJoinable = (session: Schedule) => {
+    const status = session.status?.toLowerCase();
+    return Boolean(session.start_time) && now >= new Date(new Date(session.start_time).getTime() - 300000)
+      && !["completed", "cancelled", "ended"].includes(status || "");
+  };
+
+  const handleJoinSession = async (session: Schedule) => {
+    try {
+      setJoiningSessionId(session.id);
+      const roomData = await joinToSession(session.id);
+      setActiveMeeting({ session, roomData });
+    } catch (error) {
+      console.error("Failed to join session:", error);
+    } finally {
+      setJoiningSessionId(null);
+    }
+  };
 
   const handleUpdateSession = async (
     id: string,
@@ -597,6 +628,15 @@ export default function Sessions() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 justify-end">
                       <button
+                        onClick={() => handleJoinSession(session)}
+                        disabled={joiningSessionId === session.id || !isJoinable(session)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors ${isJoinable(session) ? "bg-green-600 text-white hover:bg-green-700" : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}
+                        title={t("joinSession")}
+                      >
+                        <Video className="w-4 h-4" />
+                        {joiningSessionId === session.id ? t("joining...") : t("joinSession")}
+                      </button>
+                      <button
                         onClick={() => {
                           const grouped = scheduleData.filter((s: Schedule) => {
                             if (session.parent_recurring_id && s.parent_recurring_id) {
@@ -691,6 +731,34 @@ export default function Sessions() {
         isOpen={!!sessionToDelete}
         onClose={() => setSessionToDelete(null)}
         onConfirm={confirmDelete}
+      />
+
+      <JitsiMeetingModal
+        isOpen={Boolean(activeMeeting)}
+        onClose={() => setActiveMeeting(null)}
+        roomData={activeMeeting?.roomData || null}
+        sessionTitle={activeMeeting?.session.title || undefined}
+        isTeacher={true}
+        onLeave={async () => {
+          if (!activeMeeting?.session.id) return;
+          try {
+            await leaveSession(activeMeeting.session.id);
+          } catch (error) {
+            console.error("Leave session error:", error);
+          } finally {
+            setActiveMeeting(null);
+          }
+        }}
+        onEndSession={async () => {
+          if (!activeMeeting?.session.id) return;
+          try {
+            await endSession(activeMeeting.session.id);
+          } catch (error) {
+            console.error("End session error:", error);
+          } finally {
+            setActiveMeeting(null);
+          }
+        }}
       />
     </div>
   );

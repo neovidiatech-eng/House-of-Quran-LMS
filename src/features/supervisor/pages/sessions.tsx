@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Search, Plus, Eye, Trash2, Edit, Video, PhoneOff } from "lucide-react";
+import { Search, Plus, Eye, Trash2, Edit, Video, LogOut } from "lucide-react";
 import Pagination from "../../../components/ui/Pagination";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,7 +10,7 @@ import {
   useDeleteSchedule,
   useDeleteGroupedSchedule,
 } from "../../admin/hooks/useSchedules";
-import { useJoinToSession, useEndSession } from "../../../hooks/useSessions";
+import { useJoinToSession } from "../../../hooks/useSessions";
 import { leaveSession } from "../../../services/SessionsServices";
 import JitsiMeetingModal, { JitsiRoomData } from "../../../components/modals/JitsiMeetingModal";
 import AddSessionModal from "../../../components/modals/AddSessionModal";
@@ -46,7 +46,7 @@ export default function Sessions() {
     roomData: JitsiRoomData;
   } | null>(null);
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null);
-  const [endingSessionId, setEndingSessionId] = useState<string | null>(null);
+  const [leavingSessionId, setLeavingSessionId] = useState<string | null>(null);
 
   // Update current time every 30 seconds to refresh "Join" button state
   useEffect(() => {
@@ -60,7 +60,6 @@ export default function Sessions() {
   const deleteSchedule = useDeleteSchedule();
   // const deleteGroupedSchedule = useDeleteGroupedSchedule();
   const { mutateAsync: joinToSession } = useJoinToSession();
-  const { mutateAsync: endSession } = useEndSession();
 
   const isSessionCompletedOrEnded = (session: Schedule) => {
     const status = session.status?.toLowerCase();
@@ -74,14 +73,14 @@ export default function Sessions() {
     return now >= fiveMinutesBefore;
   };
 
-  const handleEndSession = async (session: Schedule) => {
+  const handleLeaveSession = async (session: Schedule) => {
     try {
-      setEndingSessionId(session.id);
-      await endSession(session.id);
+      setLeavingSessionId(session.id);
+      await leaveSession(session.id);
     } catch (error) {
-      console.error("Failed to end session:", error);
+      console.error("Failed to leave session:", error);
     } finally {
-      setEndingSessionId(null);
+      setLeavingSessionId(null);
     }
   };
 
@@ -658,25 +657,25 @@ export default function Sessions() {
                       </button>
 
                       <Popconfirm
-                        title={language === 'ar' ? 'إنهاء الجلسة للجميع' : 'End Session for All'}
+                        title={language === 'ar' ? 'مغادرة الجلسة' : 'Leave Session'}
                         description={
                           language === 'ar'
-                            ? 'هل أنت متأكد من إنهاء هذه الجلسة للجميع؟'
-                            : 'Are you sure you want to end this session for everyone?'
+                            ? 'هل تريد مغادرة هذه الجلسة؟'
+                            : 'Do you want to leave this session?'
                         }
-                        onConfirm={() => handleEndSession(session)}
-                        okText={language === 'ar' ? 'نعم، إنهاء' : 'Yes, End'}
+                        onConfirm={() => handleLeaveSession(session)}
+                        okText={language === 'ar' ? 'مغادرة' : 'Leave'}
                         cancelText={language === 'ar' ? 'إلغاء' : 'Cancel'}
-                        okButtonProps={{ danger: true, loading: endingSessionId === session.id }}
+                        okButtonProps={{ loading: leavingSessionId === session.id }}
                         disabled={
-                          endingSessionId === session.id ||
+                          leavingSessionId === session.id ||
                           isSessionCompletedOrEnded(session) ||
                           !isJoinable(session.start_time)
                         }
                       >
                         <button
                           disabled={
-                            endingSessionId === session.id ||
+                            leavingSessionId === session.id ||
                             isSessionCompletedOrEnded(session) ||
                             !isJoinable(session.start_time)
                           }
@@ -684,20 +683,20 @@ export default function Sessions() {
                             isSessionCompletedOrEnded(session) || !isJoinable(session.start_time)
                               ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
                               : 'bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md'
-                          } ${endingSessionId === session.id ? 'opacity-50 cursor-wait' : ''}`}
+                          } ${leavingSessionId === session.id ? 'opacity-50 cursor-wait' : ''}`}
                           title={
                             isSessionCompletedOrEnded(session)
                               ? (language === 'ar' ? 'الجلسة منتهية' : 'Session ended')
                               : !isJoinable(session.start_time)
                               ? (language === 'ar' ? 'متاح قبل 5 دقائق من موعد الجلسة' : 'Available 5 minutes before session')
-                              : (language === 'ar' ? 'إنهاء الجلسة للجميع' : 'End Session')
+                              : (language === 'ar' ? 'مغادرة الجلسة' : 'Leave Session')
                           }
                         >
-                          <PhoneOff className="w-4 h-4 flex-shrink-0" />
+                          <LogOut className="w-4 h-4 flex-shrink-0" />
                           <span>
-                            {endingSessionId === session.id
-                              ? (language === 'ar' ? 'جاري الإنهاء...' : 'Ending...')
-                              : (language === 'ar' ? 'إنهاء الجلسة' : 'End Session')}
+                            {leavingSessionId === session.id
+                              ? (language === 'ar' ? 'جاري المغادرة...' : 'Leaving...')
+                              : (language === 'ar' ? 'مغادرة الجلسة' : 'Leave Session')}
                           </span>
                         </button>
                       </Popconfirm>
