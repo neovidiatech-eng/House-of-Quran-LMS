@@ -75,6 +75,11 @@ export interface Student {
     sessions: number;
     sessions_attended: number;
     sessions_remaining: number;
+    points?: number;
+    avgRating?: number;
+    totalReviews?: number;
+    paid?: string | boolean;
+    rankId?: string | null;
     planId: string | null;
     country: string;
     status: string;
@@ -86,13 +91,17 @@ export interface Teacher {
     user_id: string;
     currencyId: string;
     hour_price: number;
+    group_hour_price?: number;
     gender: string;
     active: boolean;
     createdAt: string;
     updatedAt: string;
-    roleId: string | null;
+    avgRating?: number;
+    totalReviews?: number;
+    approved?: boolean;
+    roleId?: string | null;
     user: User;
-    meeting_link?: string;
+    meeting_link?: string | null;
 }
 
 export interface ScheduleSubject {
@@ -105,15 +114,46 @@ export interface ScheduleSubject {
     updatedAt: string;
 }
 
+export interface ScheduleLog {
+    id: string;
+    scheduleId: string;
+    joinTime_student: string | null;
+    leaveTime_student: string | null;
+    joinTime_teacher: string | null;
+    leaveTime_teacher: string | null;
+    joinTime_moderator: string | null;
+    leaveTime_moderator: string | null;
+    duration_student: number | null;
+    duration_teacher: number | null;
+    isTeacherLate: boolean;
+    isTeacherCompleted: boolean;
+    isStudentAttended: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface ScheduleReview {
+    id: string;
+    scheduleId: string;
+    reviewerId: string;
+    revieweeId: string;
+    rating: number;
+    comment: string;
+    role: string;
+    isHidden: boolean;
+    createdAt: string;
+}
+
 export interface Schedule {
     id: string;
     teacherId: string;
-    studentId?: string;
+    studentId?: string | null;
+    supervisorId?: string | null;
     subjectId: string;
     status: string;
-    title: string;
-    description: string;
-    type: string;
+    title: string | null;
+    description: string | null;
+    type?: string;
     start_time: string;
     end_time: string;
     link: string;
@@ -121,8 +161,12 @@ export interface Schedule {
     createdAt: string;
     updatedAt: string;
     is_recurring: boolean;
+    isGroup?: boolean;
+    maxStudents?: string | number;
     day_of_week: string | null;
     parent_recurring_id: string | null;
+    rescheduledFromId?: string | null;
+    rescheduledToId?: string | null;
     student?: Student;
     students?: Student[];
     groupStudents?: {
@@ -134,7 +178,11 @@ export interface Schedule {
     }[];
     teacher: Teacher;
     subject?: ScheduleSubject;
-    reviews?: any[];
+    scheduleLogs?: ScheduleLog | null;
+    reviews?: ScheduleReview[];
+    display_start_time?: string;
+    display_end_time?: string;
+    display_timezone?: string;
 }
 
 export interface Pagination {
@@ -156,8 +204,9 @@ export interface SessionsPagination {
 export interface GetSessionsResponse {
     message: string;
     status: number;
+    lang?: string;
     data: {
-        schedule: Schedule[];
+        schedules: Schedule[];
         pagination: SessionsPagination;
     };
 }

@@ -69,10 +69,12 @@ const FeedbackPage = lazyWithRetry(() => import("../../features/admin/pages/Feed
 
 const SubjectsPage = lazyWithRetry(() => import("../../features/admin/pages/Subjects"));
 const LMSCoursesPage = lazyWithRetry(() => import("../../features/admin/pages/LMSCourses/LMSCourses"));
+const LMSBooksPage = lazyWithRetry(() => import("../../features/admin/pages/LMSCourses/LMSBooks"));
 const SettingsPage = lazyWithRetry(() => import("../../features/admin/pages/Settings"));
 const RolesPage = lazyWithRetry(() => import("../../features/admin/pages/Roles"));
 const ViolationsPage = lazyWithRetry(() => import("../../features/admin/pages/Violations"));
 const RanksPage = lazyWithRetry(() => import("../../features/admin/pages/Ranks"));
+const NotificationsPage = lazyWithRetry(() => import("../../features/admin/pages/Notifications"));
 
 const ModeratorsPage = lazyWithRetry(() => import("../../features/admin/pages/ModeratorsRequests"));
 
@@ -96,6 +98,13 @@ export const adminDashboardRoutes: RouteConfig[] = [
         icon: Play,
         path: "lms-courses",
         element: <LMSCoursesPage />,
+      },
+      {
+        id: "lms-books",
+        label: "Quranic Books",
+        icon: Book,
+        path: "lms-books",
+        element: <LMSBooksPage />,
       },
     ],
   },
@@ -324,6 +333,13 @@ export const adminDashboardRoutes: RouteConfig[] = [
     icon: AlertCircle,
     path: "violations",
     element: <ViolationsPage />,
+  },
+    {
+    id: "notifications",
+    label: "sidebar_notifications",
+    icon: AlertCircle,
+    path: "notifications",
+    element: <NotificationsPage />,
   },
   {
     id: "settings",

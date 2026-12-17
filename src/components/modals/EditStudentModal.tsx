@@ -259,6 +259,7 @@ const nationalityOptions = DEFAULT_COUNTRIES.map((country) => ({
               control={control}
               render={({ field: { value, onChange } }) => (
                 <CustomSelect
+                disabled
                   label={t('studyPlan')}
                   value={value}
                   options={planOptions}

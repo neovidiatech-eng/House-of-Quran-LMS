@@ -42,11 +42,11 @@ export default function JitsiMeetingModal({
   const [isLeaving, setIsLeaving] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const role = (localStorage.getItem('role') || '').toLowerCase();
+  const role = (localStorage.getItem('role') || '').trim().toLowerCase();
+  const isAdminRole = role.includes('admin');
   const canEndSession = Boolean(
     isTeacher &&
-    role !== 'student' &&
-    role !== 'parent' &&
+    (role === 'teacher' || isAdminRole) &&
     onEndSession
   );
 
@@ -109,7 +109,11 @@ export default function JitsiMeetingModal({
                   {sessionTitle || (isRtl ? 'حصة مباشرة' : 'Live Session')}
                 </h3>
                 <span className="text-xs text-gray-400">
-                  {isTeacher
+                  {role === 'supervisor' || role === 'moderator'
+                    ? isRtl ? 'مشرف (متابع)' : 'Supervisor (Observer)'
+                    : isAdminRole && isTeacher
+                    ? isRtl ? 'مسؤول النظام (متحكم بالجلسة)' : 'Administrator (Moderator)'
+                    : isTeacher
                     ? isRtl ? 'معلم (متحكم بالجلسة)' : 'Teacher (Moderator)'
                     : isRtl ? 'طالب' : 'Student'}
                 </span>
@@ -275,7 +279,7 @@ export default function JitsiMeetingModal({
                     ],
               }}
               userInfo={{
-                displayName: userName || (isTeacher ? 'المعلم' : 'الطالب'),
+                displayName: userName || (isAdminRole ? 'مسؤول النظام' : isTeacher ? 'المعلم' : 'الطالب'),
                 email: userEmail || '',
               }}
               onReadyToClose={handleLeave}

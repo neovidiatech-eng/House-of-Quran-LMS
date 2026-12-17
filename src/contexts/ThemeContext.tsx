@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { enable as enableDarkMode, disable as disableDarkMode } from 'darkreader';
-
+import {
+  enable as enableDarkMode,
+  disable as disableDarkMode,
+  setFetchMethod,
+} from 'darkreader';
 type Theme = 'light' | 'dark';
 
 interface ThemeContextType {
@@ -24,35 +27,36 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 'light';
   });
 
-  useEffect(() => {
-    localStorage.setItem('theme', theme);
-    
-    // Also toggle the class for any tailwind-specific dark utilities if any
-    const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(theme);
+useEffect(() => {
+  localStorage.setItem('theme', theme);
 
-    if (theme === 'dark') {
-      enableDarkMode({
-        brightness: 100,
-        contrast: 90,
-        sepia: 10
-      }, {
-        css: `
-          .auth-brand-panel {
-            background-image: linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary) 40%, black), #0a1f1b) !important;
-          }
-        `,
-        ignoreInlineStyle: [],
-        ignoreImageAnalysis: [],
-        invert: [],
-        disableStyleSheetsProxy: false,
-        ignoreCSSUrl: []
-      });
-    } else {
-      disableDarkMode();
-    }
-  }, [theme]);
+  const root = window.document.documentElement;
+  root.classList.remove('light', 'dark');
+  root.classList.add(theme);
+
+  setFetchMethod(window.fetch);
+
+  if (theme === 'dark') {
+    enableDarkMode({
+      brightness: 100,
+      contrast: 90,
+      sepia: 10
+    }, {
+      css: `
+        .auth-brand-panel {
+          background-image: linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary) 40%, black), #0a1f1b) !important;
+        }
+      `,
+      ignoreInlineStyle: [],
+      ignoreImageAnalysis: [],
+      invert: [],
+      disableStyleSheetsProxy: false,
+      ignoreCSSUrl: []
+    });
+  } else {
+    disableDarkMode();
+  }
+}, [theme]);  
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));

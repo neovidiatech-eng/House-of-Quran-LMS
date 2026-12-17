@@ -43,23 +43,14 @@ export default function Sessions() {
 
   const isSessionCompletedOrEnded = (session: Schedule) => {
     const status = session.status?.toLowerCase();
-    if (status === 'completed' || status === 'cancelled' || status === 'ended') {
-      return true;
-    }
-    if (session.end_time) {
-      const end = new Date(session.end_time);
-      if (!isNaN(end.getTime()) && now > end) {
-        return true;
-      }
-    }
-    return false;
+    return status === 'completed' || status === 'cancelled' || status === 'ended';
   };
 
-  const isJoinable = (startTime: string, endTime: string, _link?: string) => {
+  const isJoinable = (startTime: string, _endTime?: string, _link?: string) => {
+    if (!startTime) return false;
     const start = new Date(startTime);
-    const end = new Date(endTime);
     const fiveMinutesBefore = new Date(start.getTime() - 300000);
-    return now >= fiveMinutesBefore && now <= end;
+    return now >= fiveMinutesBefore;
   };
 
   const isEndable = (startTime: string) => {
@@ -82,20 +73,8 @@ export default function Sessions() {
 
   const itemsPerPage = 5;
 
-  const scheduleData = allSchedules?.data || [];
-  const displaySchedules: Schedule[] = [];
-  const seenParents = new Set<string>();
-
-  scheduleData.forEach((schedule: Schedule) => {
-    if (schedule.parent_recurring_id) {
-      if (!seenParents.has(schedule.parent_recurring_id)) {
-        seenParents.add(schedule.parent_recurring_id);
-        displaySchedules.push(schedule);
-      }
-    } else {
-      displaySchedules.push(schedule);
-    }
-  });
+const scheduleData: Schedule[] = allSchedules?.data || [];
+const displaySchedules = scheduleData;
 
   const totalPages = Math.ceil(displaySchedules.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -376,7 +355,7 @@ export default function Sessions() {
         isOpen={isRequestModalOpen}
         onClose={() => { setIsRequestModalOpen(false); setSessionForRequest(null); }}
         sessionId={sessionForRequest?.id}
-        sessionTitle={sessionForRequest?.title}
+        sessionTitle={sessionForRequest?.title || undefined}
       />
       <FeedbackModal
         visible={showFeedbackModal}
@@ -392,7 +371,7 @@ export default function Sessions() {
         isOpen={Boolean(activeMeeting)}
         onClose={() => setActiveMeeting(null)}
         roomData={activeMeeting?.roomData || null}
-        sessionTitle={activeMeeting?.session.title}
+        sessionTitle={activeMeeting?.session.title || undefined}
         isTeacher={false}
         onLeave={async () => {
           if (!activeMeeting?.session.id) return;

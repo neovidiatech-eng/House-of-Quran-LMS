@@ -34,6 +34,7 @@ import { Teacher } from '../../types/teachers';
 import { DayOfWeek } from '../../types/scheduales';
 
 import { useTranslation } from 'react-i18next';
+import { message } from 'antd';
 
 // Sub-components
 import StudentPlanCard from './add-session/StudentPlanCard';
@@ -72,6 +73,7 @@ export default function AddSessionModal({
   );
   const [sessionsLimitError, setSessionsLimitError] = useState('');
   const [apiConflicts, setApiConflicts] = useState<{date: string, conflict: string}[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const role = localStorage.getItem('role');
   const isModerator = role === 'moderator' || role === 'supervisor';
@@ -103,9 +105,10 @@ export default function AddSessionModal({
     setValue,
     formState: { errors },
   } = useForm<any>({
-    resolver: zodResolver(
-      schedulingMode === 'single' ? singleSchema : batchSchema
-    ),
+    resolver: async (values, context, options) => {
+      const activeSchema = schedulingMode === 'single' ? singleSchema : batchSchema;
+      return zodResolver(activeSchema)(values, context, options);
+    },
     defaultValues: {
       type: 'full',
       notification_Time: '10',
@@ -149,33 +152,87 @@ export default function AddSessionModal({
   const watchEndTime = watch('endTime');
   const watchTeacher = watch('teacher');
 
-
   const watchSelectedDays =
     (watch('selectedDays') as DayOfWeek[]) || [];
 
-  useEffect(() => {
-    if (!watchStartTime || !watchType) return;
+  const selectedStudentData = useMemo(() => {
+    const list = studentsList;
+    if (!watchStudent || !list) return null;
+    const firstId = Array.isArray(watchStudent) ? watchStudent[0] : watchStudent;
+    return list.find((s: Student) => String(s.id) === String(firstId)) || null;
+  }, [watchStudent, studentsList]);
 
-    const durationMinutes = watchType === 'full' ? 60 : 30;
+  // Extract student plan session duration (in minutes) from plan.sessionTime or plan.duration
+  const studentPlanDuration = useMemo(() => {
+    const student = selectedStudentData;
+    if (!student) return null;
+
+    const plan = (student.plan || (student as any).subscription?.plan) as any;
+    if (!plan) return null;
+
+    // 1. Check sessionTime (standard in bayt LMS for session duration in minutes: e.g. 30, 45, 60)
+    const sessionTime = Number(plan.sessionTime ?? plan.session_time ?? plan.sessionDuration);
+    if (!isNaN(sessionTime) && sessionTime > 0) {
+      return sessionTime;
+    }
+
+    // 2. Check duration if stored in minutes (e.g. 15, 30, 45, 60, 90, 120)
+    const duration = Number(plan.duration);
+    if (!isNaN(duration) && duration >= 15) {
+      return duration;
+    }
+
+    // 3. Fallback: Parse from plan name if mentioned (e.g., "30 دقيقة", "نصف ساعة", "ساعة", "60 min")
+    const nameStr = `${plan.name_ar || ''} ${plan.name_en || ''}`.toLowerCase();
+    if (nameStr.includes('30') || nameStr.includes('نصف ساعة') || nameStr.includes('half')) {
+      return 30;
+    }
+    if (nameStr.includes('45')) {
+      return 45;
+    }
+    if (nameStr.includes('60') || nameStr.includes('ساعة') || nameStr.includes('hour') || nameStr.includes('full')) {
+      return 60;
+    }
+
+    return null;
+  }, [selectedStudentData]);
+
+  // Calculate duration in minutes: from student plan duration if available, else from watchType or default 60
+  const effectiveDurationMinutes = useMemo(() => {
+    if (studentPlanDuration && studentPlanDuration > 0) {
+      return studentPlanDuration;
+    }
+    return watchType === 'half' ? 30 : 60;
+  }, [studentPlanDuration, watchType]);
+
+  useEffect(() => {
+    if (!watchStartTime) return;
+
+    const durationMinutes = effectiveDurationMinutes;
 
     setValue('duration', String(durationMinutes));
+
+    if (durationMinutes <= 30) {
+      setValue('type', 'half');
+    } else {
+      setValue('type', 'full');
+    }
 
     const [hours, minutes] = watchStartTime
       .split(':')
       .map(Number);
 
+    if (isNaN(hours) || isNaN(minutes)) return;
+
     const date = new Date();
-
     date.setHours(hours, minutes, 0, 0);
-
     date.setMinutes(date.getMinutes() + durationMinutes);
 
     const endHours = String(date.getHours()).padStart(2, '0');
-
     const endMinutes = String(date.getMinutes()).padStart(2, '0');
 
     setValue('endTime', `${endHours}:${endMinutes}`);
-  }, [watchStartTime, watchType, setValue]);
+  }, [watchStartTime, effectiveDurationMinutes, setValue]);
 
   const isGroupPlanStudent = (student?: Student | null) =>
     Boolean(
@@ -184,13 +241,6 @@ export default function AddSessionModal({
         student.plan.name_ar?.includes('جماعية') ||
         student.plan.name_en?.toLowerCase().includes('group'))
     );
-
-  const selectedStudentData = useMemo(() => {
-    const list = studentsList;
-    if (!watchStudent || !list) return null;
-    const firstId = Array.isArray(watchStudent) ? watchStudent[0] : watchStudent;
-    return list.find((s: Student) => String(s.id) === String(firstId)) || null;
-  }, [watchStudent, studentsList]);
 
   const isGroupPlan = isGroupPlanStudent(selectedStudentData);
 
@@ -280,13 +330,14 @@ export default function AddSessionModal({
 
     return {
       planName: (language === 'ar' ? selectedStudentData.plan?.name_ar : selectedStudentData.plan?.name_en) || null,
+      sessionDuration: studentPlanDuration,
       totalSessions: selectedStudentData.sessions || 0,
       sessionsAttended:
         selectedStudentData.sessions_attended || 0,
       sessionsRemaining:
         selectedStudentData.sessions_remaining || 0,
     };
-  }, [selectedStudentData]);
+  }, [selectedStudentData, language, studentPlanDuration]);
 
   const [customSessionMap, setCustomSessionMap] = useState<Record<string, { date?: string; time?: string; endTime?: string; deleted?: boolean }>>({});
 
@@ -444,8 +495,9 @@ export default function AddSessionModal({
 
   const remainingSessions = Number(studentPlanInfo?.sessionsRemaining) || 0;
   const requestedSessionsCount = previewSessions.length;
+  const hasPlan = Boolean(selectedStudentData?.plan);
   const sessionsExceedRemaining =
-    !!selectedStudentData && requestedSessionsCount > remainingSessions;
+    hasPlan && requestedSessionsCount > remainingSessions;
 
   const sessionsLimitMessage = sessionsExceedRemaining
     ? t('addSession_sessionsLimitMessage', {
@@ -483,49 +535,91 @@ export default function AddSessionModal({
     };
   };
 
+  const onInvalid = (formErrors: any) => {
+    console.warn("Session form validation errors:", formErrors);
+    const errorKeys = Object.keys(formErrors);
+    if (errorKeys.length > 0) {
+      const firstKey = errorKeys[0];
+      const errorMsg = formErrors[firstKey]?.message;
+      if (errorMsg) {
+        message.warning(String(errorMsg));
+      } else {
+        message.warning(language === 'ar' ? 'يرجى استكمال الحقول المطلوبة' : 'Please fill all required fields');
+      }
+    }
+  };
+
   const onSubmit = async (data: any) => {
     if (sessionsExceedRemaining) {
       setSessionsLimitError(sessionsLimitMessage);
+      message.error(sessionsLimitMessage);
       return;
     }
 
-    let result;
-    if (schedulingMode === 'single') {
-      result = await onAdd(data as SessionFormData);
-    } else {
-      const batchData: MultipleSessionsPayload & {
-        isCustomized?: boolean;
-        originalGeneratedCount?: number;
-      } = {
-        formData: data as MultipleSessionsFormData,
-        selectedDays: watchSelectedDays,
-        originalGeneratedCount: defaultSessions.length,
-        isCustomized: hasCustomizations,
-        sessions: previewSessions.map((session) => ({
-          date: session.date,
-          day: new Date(session.date + 'T00:00:00').toLocaleDateString(
-            'en-US',
-            {
-              weekday: 'long',
-            }
-          ) as DayOfWeek,
-          time: session.time || data.startTime,
-        })),
-      };
+    setIsSubmitting(true);
+    try {
+      let result;
+      if (schedulingMode === 'single') {
+        result = await onAdd(data as SessionFormData);
+      } else {
+        if (!previewSessions.length) {
+          message.warning(
+            language === 'ar'
+              ? 'يرجى اختيار الأيام المطلوبة لإنشاء الحصص'
+              : 'Please select days to generate sessions'
+          );
+          setIsSubmitting(false);
+          return;
+        }
 
-      result = await onAdd(batchData);
+        const batchData: MultipleSessionsPayload & {
+          isCustomized?: boolean;
+          originalGeneratedCount?: number;
+        } = {
+          formData: data as MultipleSessionsFormData,
+          selectedDays: watchSelectedDays,
+          originalGeneratedCount: defaultSessions.length,
+          isCustomized: hasCustomizations,
+          sessions: previewSessions.map((session) => ({
+            date: session.date,
+            day: new Date(session.date + 'T00:00:00').toLocaleDateString(
+              'en-US',
+              {
+                weekday: 'long',
+              }
+            ) as DayOfWeek,
+            time: session.time || data.startTime,
+          })),
+        };
+
+        result = await onAdd(batchData);
+      }
+
+      const conflicts = result?.conflicts || result?.skipedSchedules;
+      if (conflicts && conflicts.length > 0) {
+        setApiConflicts(conflicts);
+        message.warning(
+          language === 'ar'
+            ? 'توجد تعارضات في المواعيد، يرجى تعديلها'
+            : 'Schedule conflicts detected. Please resolve them.'
+        );
+        return; // Do not close modal, so user can fix conflicts
+      }
+
+      reset();
+      setCustomSessionMap({});
+      setApiConflicts([]);
+      onClose();
+    } catch (error: any) {
+      console.error("Failed to add session:", error);
+      const apiMsg =
+        error?.response?.data?.message ||
+        error?.message ||
+        (language === 'ar' ? 'فشل إنشاء الحصة، يرجى التحقق من صحة البيانات' : 'Failed to create session');
+      message.error(apiMsg);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const conflicts = result?.conflicts || result?.skipedSchedules;
-    if (conflicts && conflicts.length > 0) {
-      setApiConflicts(conflicts);
-      return; // Do not close modal, so user can fix conflicts
-    }
-
-    reset();
-    setCustomSessionMap({});
-    setApiConflicts([]);
-    onClose();
   };
 
   if (!isOpen) return null;
@@ -564,7 +658,7 @@ export default function AddSessionModal({
         </div>
 
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit(onSubmit, onInvalid)}
           className="flex flex-col lg:flex-row overflow-hidden"
         >
           <input type="hidden" {...register('type')} />
@@ -782,6 +876,8 @@ export default function AddSessionModal({
               setValue={setValue}
               DAYS={DAYS}
               control={control}
+              errors={errors}
+              durationMinutes={effectiveDurationMinutes}
             />
 
             {/* Meeting Link & Notification */}
@@ -862,23 +958,30 @@ export default function AddSessionModal({
 
               <button
                 type="submit"
-                disabled={sessionsExceedRemaining || (schedulingMode === 'batch' && apiConflicts.length > 0)}
-                className={`primary-btn ${
-                  sessionsExceedRemaining || (schedulingMode === 'batch' && apiConflicts.length > 0)
+                disabled={isSubmitting || sessionsExceedRemaining || (schedulingMode === 'batch' && apiConflicts.length > 0)}
+                className={`primary-btn flex items-center justify-center gap-2 ${
+                  isSubmitting || sessionsExceedRemaining || (schedulingMode === 'batch' && apiConflicts.length > 0)
                     ? 'opacity-50 cursor-not-allowed'
                     : ''
                 }`}
                 title={
-                  schedulingMode === 'batch' && apiConflicts.length > 0
+                  sessionsExceedRemaining
+                    ? sessionsLimitMessage
+                    : schedulingMode === 'batch' && apiConflicts.length > 0
                     ? (language === 'ar'
                         ? 'يرجى حل تعارضات المواعيد قبل المتابعة'
                         : 'Please resolve schedule conflicts before proceeding')
                     : undefined
                 }
               >
-                {schedulingMode === 'single'
-                  ? t('addSession_create')
-                  : t('addSession_scheduleBatch')}
+                {isSubmitting ? (
+                  <span className="inline-block animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                ) : null}
+                <span>
+                  {schedulingMode === 'single'
+                    ? t('addSession_create')
+                    : t('addSession_scheduleBatch')}
+                </span>
               </button>
             </div>
           </div>
@@ -898,6 +1001,7 @@ export default function AddSessionModal({
             onResetSessions={handleResetSessions}
             hasCustomizations={hasCustomizations}
             apiConflicts={apiConflicts}
+            durationMinutes={effectiveDurationMinutes}
           />
         </form>
 

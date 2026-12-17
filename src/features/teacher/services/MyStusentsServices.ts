@@ -8,13 +8,11 @@ export interface Subject {
 export interface StudentData {
     id?: string;
     name: string;
-
     userId?: string;
     user?: { id: string };
     code: string;
     email: string;
     phone: string;
-    subject: Subject;
     sessions: string;
     hour_price: number,
     session_price: number,

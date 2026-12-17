@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Search, Plus, Eye, Trash2, Edit } from "lucide-react";
+import { Search, Plus, Eye, Trash2, Edit, Video, LogOut } from "lucide-react";
 import Pagination from "../../../components/ui/Pagination";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,6 +10,9 @@ import {
   useDeleteSchedule,
   useDeleteGroupedSchedule,
 } from "../../admin/hooks/useSchedules";
+import { useJoinToSession } from "../../../hooks/useSessions";
+import { leaveSession } from "../../../services/SessionsServices";
+import JitsiMeetingModal, { JitsiRoomData } from "../../../components/modals/JitsiMeetingModal";
 import AddSessionModal from "../../../components/modals/AddSessionModal";
 import ViewSessionModal from "../../../components/modals/ViewSessionModal";
 import EditSessionModal from "../../../components/modals/EditSessionModal";
@@ -21,7 +24,7 @@ import {
 
 import { useSubjects } from "../../admin/hooks/useSubjects";
 import { Subject } from "../../../types/subject";
-import { Tooltip } from "antd";
+import { Tooltip, Popconfirm } from "antd";
 
 export default function Sessions() {
   const { t, i18n } = useTranslation();
@@ -37,12 +40,64 @@ export default function Sessions() {
   const [selectedSession, setSelectedSession] = useState<Schedule | null>(null);
   const [groupedSessions, setGroupedSessions] = useState<Schedule[]>([]);
   const [sessionToDelete, setSessionToDelete] = useState<Schedule | null>(null);
+  const [now, setNow] = useState(new Date());
+  const [activeMeeting, setActiveMeeting] = useState<{
+    session: Schedule;
+    roomData: JitsiRoomData;
+  } | null>(null);
+  const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null);
+  const [leavingSessionId, setLeavingSessionId] = useState<string | null>(null);
+
+  // Update current time every 30 seconds to refresh "Join" button state
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   const createSchedule = useCreateSchedule();
   const createRecurringSchedule = useCreateRecurringSchedule();
   const updateSchedule = useUpdateSchedule();
   const deleteSchedule = useDeleteSchedule();
   // const deleteGroupedSchedule = useDeleteGroupedSchedule();
+  const { mutateAsync: joinToSession } = useJoinToSession();
+
+  const isSessionCompletedOrEnded = (session: Schedule) => {
+    const status = session.status?.toLowerCase();
+    return status === 'completed' || status === 'cancelled' || status === 'ended';
+  };
+
+  const isJoinable = (startTime: string) => {
+    if (!startTime) return false;
+    const start = new Date(startTime);
+    const fiveMinutesBefore = new Date(start.getTime() - 300000);
+    return now >= fiveMinutesBefore;
+  };
+
+  const handleLeaveSession = async (session: Schedule) => {
+    try {
+      setLeavingSessionId(session.id);
+      await leaveSession(session.id);
+    } catch (error) {
+      console.error("Failed to leave session:", error);
+    } finally {
+      setLeavingSessionId(null);
+    }
+  };
+
+  const handleJoinSession = async (session: Schedule) => {
+    try {
+      setJoiningSessionId(session.id);
+      const roomData = await joinToSession(session.id);
+      setActiveMeeting({
+        session,
+        roomData,
+      });
+    } catch (error) {
+      console.error("Failed to join session:", error);
+    } finally {
+      setJoiningSessionId(null);
+    }
+  };
 
   const handleUpdateSession = async (
     id: string,
@@ -88,8 +143,10 @@ export default function Sessions() {
           ? formData.student.map(String).filter(Boolean)
           : (formData.student ? [String(formData.student)] : []);
 
+        const isGroup = studentIdsList.length > 1;
         const payload: any = {
-          ...(studentIdsList.length > 1
+          isGroup,
+          ...(isGroup
             ? { studentIds: studentIdsList }
             : { studentId: studentIdsList[0] || '' }),
           teacherId: formData.teacher,
@@ -114,9 +171,11 @@ export default function Sessions() {
           ? `${data.sessionDate} ${data.startTime.length === 5 ? `${data.startTime}:00` : data.startTime}`
           : new Date().toISOString();
 
+        const isGroup = studentIdsList.length > 1;
         const payload: any = {
-          ...(studentIdsList.length > 1
-            ? { studentIds: studentIdsList }
+          isGroup,
+          ...(isGroup
+            ? { studentIds: studentIdsList, maxStudents: studentIdsList.length }
             : { studentId: studentIdsList[0] || '' }),
           teacherId: data.teacher,
           subject_id: data.subject,
@@ -155,7 +214,8 @@ export default function Sessions() {
   }), [fromDate, toDate]);
   const { data: searchResults } = useSearchSchedules(debouncedSearch, currentPage, itemsPerPage, dateFilters);
 
-  const scheduleData: Schedule[] = searchResults?.data?.schedule ?? [];
+  const scheduleData: Schedule[] =
+    searchResults?.data?.schedules ?? (searchResults?.data as any)?.schedule ?? [];
 
   const groupedSchedules: Schedule[] = [];
   const seenParents = new Set<string>();
@@ -424,6 +484,9 @@ export default function Sessions() {
                   {t("status")}
                 </th>
                 <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">
+                  {t("joinSession") || (language === 'ar' ? 'الانضمام للجلسة' : 'Join')}
+                </th>
+                <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">
                   {t("actions")}
                 </th>
               </tr>
@@ -563,6 +626,82 @@ export default function Sessions() {
                       {t(session.status?.toLowerCase() || "")}
                     </span>
                   </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleJoinSession(session)}
+                        disabled={
+                          joiningSessionId === session.id ||
+                          isSessionCompletedOrEnded(session) ||
+                          !isJoinable(session.start_time)
+                        }
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all font-medium text-xs sm:text-sm whitespace-nowrap ${
+                          isSessionCompletedOrEnded(session) || !isJoinable(session.start_time)
+                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
+                            : 'bg-green-600 text-white hover:bg-green-700 shadow-sm hover:shadow-md'
+                        } ${joiningSessionId === session.id ? 'opacity-50 cursor-wait' : ''}`}
+                        title={
+                          isSessionCompletedOrEnded(session)
+                            ? (language === 'ar' ? 'الجلسة منتهية' : 'Session ended')
+                            : !isJoinable(session.start_time)
+                            ? (language === 'ar' ? 'متاح قبل 5 دقائق من موعد الجلسة' : 'Available 5 minutes before session')
+                            : undefined
+                        }
+                      >
+                        <Video className="w-4 h-4 flex-shrink-0" />
+                        <span>
+                          {joiningSessionId === session.id
+                            ? (t('joining...') || (language === 'ar' ? 'جاري الدخول...' : 'Joining...'))
+                            : (t('joinSession') || (language === 'ar' ? 'دخول الحصة' : 'Join Session'))}
+                        </span>
+                      </button>
+
+                      <Popconfirm
+                        title={language === 'ar' ? 'مغادرة الجلسة' : 'Leave Session'}
+                        description={
+                          language === 'ar'
+                            ? 'هل تريد مغادرة هذه الجلسة؟'
+                            : 'Do you want to leave this session?'
+                        }
+                        onConfirm={() => handleLeaveSession(session)}
+                        okText={language === 'ar' ? 'مغادرة' : 'Leave'}
+                        cancelText={language === 'ar' ? 'إلغاء' : 'Cancel'}
+                        okButtonProps={{ loading: leavingSessionId === session.id }}
+                        disabled={
+                          leavingSessionId === session.id ||
+                          isSessionCompletedOrEnded(session) ||
+                          !isJoinable(session.start_time)
+                        }
+                      >
+                        <button
+                          disabled={
+                            leavingSessionId === session.id ||
+                            isSessionCompletedOrEnded(session) ||
+                            !isJoinable(session.start_time)
+                          }
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all font-medium text-xs sm:text-sm whitespace-nowrap ${
+                            isSessionCompletedOrEnded(session) || !isJoinable(session.start_time)
+                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
+                              : 'bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md'
+                          } ${leavingSessionId === session.id ? 'opacity-50 cursor-wait' : ''}`}
+                          title={
+                            isSessionCompletedOrEnded(session)
+                              ? (language === 'ar' ? 'الجلسة منتهية' : 'Session ended')
+                              : !isJoinable(session.start_time)
+                              ? (language === 'ar' ? 'متاح قبل 5 دقائق من موعد الجلسة' : 'Available 5 minutes before session')
+                              : (language === 'ar' ? 'مغادرة الجلسة' : 'Leave Session')
+                          }
+                        >
+                          <LogOut className="w-4 h-4 flex-shrink-0" />
+                          <span>
+                            {leavingSessionId === session.id
+                              ? (language === 'ar' ? 'جاري المغادرة...' : 'Leaving...')
+                              : (language === 'ar' ? 'مغادرة الجلسة' : 'Leave Session')}
+                          </span>
+                        </button>
+                      </Popconfirm>
+                    </div>
+                  </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 justify-end">
                       <button
@@ -660,6 +799,24 @@ export default function Sessions() {
         isOpen={!!sessionToDelete}
         onClose={() => setSessionToDelete(null)}
         onConfirm={confirmDelete}
+      />
+
+      <JitsiMeetingModal
+        isOpen={Boolean(activeMeeting)}
+        onClose={() => setActiveMeeting(null)}
+        roomData={activeMeeting?.roomData || null}
+        sessionTitle={activeMeeting?.session.title || undefined}
+        isTeacher={false}
+        onLeave={async () => {
+          if (!activeMeeting?.session.id) return;
+          try {
+            await leaveSession(activeMeeting.session.id);
+          } catch (error) {
+            console.error('Leave session error:', error);
+          } finally {
+            setActiveMeeting(null);
+          }
+        }}
       />
     </div>
   );

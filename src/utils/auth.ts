@@ -35,6 +35,7 @@ const routeResources: Record<string, string[]> = {
   "daily-quran": ["daily_quran", "daily_quran_recitation"],
   assignments: ["homework", "assignments"],
   "lms-courses": ["courses", "lectures"],
+  "lms-books": ["books", "courses"],
   "subscription-requests": ["subscriptions"],
   "teacher-subscriptions": ["subscriptions", "teachers"],
   "all-subscriptions": ["subscriptions"],
