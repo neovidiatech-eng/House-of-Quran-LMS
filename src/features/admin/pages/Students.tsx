@@ -453,7 +453,7 @@ export default function Students() {
                     {t('plan')}
                   </th>
                   <th className="px-6 py-4 text-start text-sm font-semibold text-gray-700">
-                    {t('hours')}
+                    {t('sessions')}
                   </th>
                   <th className="px-6 py-4 text-start text-sm font-semibold text-gray-700">
                     {t('country')}

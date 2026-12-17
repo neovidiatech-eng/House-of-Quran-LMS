@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Users, Search, Mail, Phone, BookOpen, Clock, MessageCircle } from 'lucide-react';
+import { Users, Search, Mail, Phone, BookOpen, Clock, MessageCircle,Calendar, Book } from 'lucide-react';
 import { useSettings } from '../../../contexts/SettingsContext';
 import { useMyStudents } from '../hooks/useMyStudents';
 import { useNavigate } from 'react-router-dom';
@@ -67,7 +67,7 @@ export default function TeacherStudents() {
               </div>
               <button
                 onClick={async () => {
-                  const targetStudentId = student.user_id || student.id || student.studentId || student.userId || student.user?.id;
+                  const targetStudentId =  student.id || student.userId || student.user?.id;
                   
                   if (!targetStudentId) {
                     console.error("Student ID is missing!", student);
@@ -135,14 +135,14 @@ export default function TeacherStudents() {
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
               <div className="text-center p-2 rounded-lg bg-gray-50">
                 <div className="flex items-center justify-center gap-1 text-gray-500 mb-1">
-                  <BookOpen className="w-3 h-3" />
-                  <span className="text-xs font-medium">{isRtl ? 'الكورسات' : 'Courses'}</span>
+                  <Calendar className="w-3 h-3" />
+                  <span className="text-xs font-medium">{isRtl ? 'الخطة' : 'Plan'}</span>
                 </div>
-                <span className="font-bold text-gray-900">{student.subject.name}</span>
+                <span className="font-bold text-gray-900">{student?.plan ?? "___"}</span>
               </div>
               <div className="text-center p-2 rounded-lg bg-gray-50">
                 <div className="flex items-center justify-center gap-1 text-gray-500 mb-1">
-                  <Clock className="w-3 h-3" />
+                  <Book className="w-3 h-3" />
                   <span className="text-xs font-medium">{isRtl ? 'الحصص' : 'Sessions'}</span>
                 </div>
                 <span className="font-bold text-gray-900">{student.sessions}</span>
