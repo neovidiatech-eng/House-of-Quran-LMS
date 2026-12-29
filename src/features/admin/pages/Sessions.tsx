@@ -23,7 +23,7 @@ import {
 import { useSubjects } from "../hooks/useSubjects";
 import { Subject } from "../../../types/subject";
 import { Tooltip } from "antd";
-import { useJoinToSession, useEndSession } from "../../../hooks/useSessions";
+import { useJoinToSession } from "../../../hooks/useSessions";
 import { leaveSession } from "../../../services/SessionsServices";
 import JitsiMeetingModal, { JitsiRoomData } from "../../../components/modals/JitsiMeetingModal";
 
@@ -51,7 +51,6 @@ export default function Sessions() {
   const deleteSchedule = useDeleteSchedule();
   const syncStatus = useSyncStatus();
   const { mutateAsync: joinToSession } = useJoinToSession();
-  const { mutateAsync: endSession } = useEndSession();
   // const deleteGroupedSchedule = useDeleteGroupedSchedule();
 
   useEffect(() => {
@@ -745,16 +744,6 @@ export default function Sessions() {
             await leaveSession(activeMeeting.session.id);
           } catch (error) {
             console.error("Leave session error:", error);
-          } finally {
-            setActiveMeeting(null);
-          }
-        }}
-        onEndSession={async () => {
-          if (!activeMeeting?.session.id) return;
-          try {
-            await endSession(activeMeeting.session.id);
-          } catch (error) {
-            console.error("End session error:", error);
           } finally {
             setActiveMeeting(null);
           }

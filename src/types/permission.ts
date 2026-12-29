@@ -22,7 +22,6 @@ export interface PermissionsData {
   profile: Permission[];
   requests: Permission[];
   withdrawals: Permission[];
-  weekly_reports: Permission[];
   subscriptions: Permission[];
   support: Permission[];
   calendar: Permission[];

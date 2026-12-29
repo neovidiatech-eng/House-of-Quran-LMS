@@ -9,7 +9,7 @@ const ABSOLUTE_URL = /^(https?:|blob:|data:)/;
 export const getCoverUrl = (coverImg?: string) => {
   if (!coverImg) return "";
   if (ABSOLUTE_URL.test(coverImg)) return coverImg;
-  return `${baseURL}/${coverImg.replace(/^\/+/, "")}`;
+  return `${baseURL}${coverImg.replace(/^\/+/, "")}`;
 };
 
 export const formatDate = (date: string | undefined, language: string) => {

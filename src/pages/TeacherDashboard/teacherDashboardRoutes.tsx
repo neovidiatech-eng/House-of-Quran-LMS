@@ -10,7 +10,8 @@ import {
   Calendar,
   ClipboardList,
   AlertTriangle,
-  AlertCircle
+  AlertCircle,
+  FileBarChart
 } from 'lucide-react';
 import { RouteConfig } from '../../components/constants/dashboardRoutes';
 
@@ -21,6 +22,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 const DashboardOverview = lazyWithRetry(() => import('../../features/teacher/pages/Home'));
 const ProfilePage = lazyWithRetry(() => import('../../features/teacher/pages/Profile'));
 const LMSCoursesPage = lazyWithRetry(() => import('../../features/teacher/pages/LMSCourses/LMSCourses'));
+const UserBooksPage = lazyWithRetry(() => import('../../features/books/pages/UserBooks'));
 const SessionsPage = lazyWithRetry(() => import('../../features/teacher/pages/Sessions'));
 const AgendaPage = lazyWithRetry(() => import('../../features/teacher/pages/Agenda'));
 const ExamsPage = lazyWithRetry(() => import('../../features/teacher/pages/Exams'));
@@ -31,6 +33,7 @@ const RequestsPage = lazyWithRetry(() => import('../../features/teacher/pages/Re
 const ViolationsPage = lazyWithRetry(() => import('../../features/teacher/pages/Violations'));
 const DailyQuranPage = lazyWithRetry(() => import('../../features/teacher/pages/DailyQuran'));
 const NotificationsPage = lazyWithRetry(() => import('../../features/admin/pages/Notifications'));
+const MonthlyReports = lazyWithRetry(() => import('../MonthlyReportsPage'))
 
 export const teacherDashboardRoutes: RouteConfig[] = [
   {
@@ -46,6 +49,22 @@ export const teacherDashboardRoutes: RouteConfig[] = [
     icon: BookOpen,
     path: 'courses',
     element: <LMSCoursesPage />,
+    subItems: [
+      {
+        id: 'teacher-lms-courses',
+        label: 'sidebar_courses',
+        icon: Play,
+        path: 'courses',
+        element: <LMSCoursesPage />,
+      },
+      {
+        id: 'teacher-lms-books',
+        label: 'sidebar_books',
+        icon: BookOpen,
+        path: 'books',
+        element: <UserBooksPage />,
+      },
+    ],
   },
   {
     id: 'academic-content',
@@ -79,10 +98,10 @@ export const teacherDashboardRoutes: RouteConfig[] = [
       },
 
       {
-        id:"daily-quran",
-        label:"sidebar_daily_quran",
-        path:"daily-quran",
-        element:<DailyQuranPage />,
+        id: "daily-quran",
+        label: "sidebar_daily_quran",
+        path: "daily-quran",
+        element: <DailyQuranPage />,
         icon: BookOpen,
 
       },
@@ -111,6 +130,13 @@ export const teacherDashboardRoutes: RouteConfig[] = [
     element: <ChatPage />,
   },
   {
+    id: 'monthly-reports',
+    label: 'sidebar_monthlyReports',
+    icon: FileBarChart,
+    path: 'monthly-reports',
+    element: <MonthlyReports />,
+  },
+  {
     id: 'teacher-requests',
     label: 'sidebar_requests',
     icon: Send,
@@ -133,7 +159,7 @@ export const teacherDashboardRoutes: RouteConfig[] = [
     path: 'profile',
     element: <ProfilePage />,
   },
-    {
+  {
     id: 'notifications',
     label: 'sidebar_notifications',
     icon: AlertCircle,

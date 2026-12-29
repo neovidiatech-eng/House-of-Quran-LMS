@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getUserSessions, joinToSession, leaveSession, endSessionForAll } from "../services/SessionsServices";
+import { getUserSessions, joinToSession, leaveSession } from "../services/SessionsServices";
 import { message } from "antd";
 
 export const useUserSessions = (search: string) => {
@@ -43,21 +43,3 @@ export const useLeaveSession = () => {
     },
   });
 };
-
-export const useEndSession = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => endSessionForAll(id),
-    onSuccess: (data: any) => {
-      queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
-      queryClient.invalidateQueries({ queryKey: ["schedules"] });
-      message.success(data?.message ?? "تم إنهاء الجلسة للجميع");
-    },
-    onError: (error: any) => {
-      message.error("حدث خطأ أثناء إنهاء الجلسة");
-      console.error(error);
-    },
-  });
-};
-
-export const useEndSessionForAll = useEndSession;

@@ -43,6 +43,16 @@ export interface BooksResponse {
   items?: BookItem[];
   books?: BookItem[];
 }
+
+export interface UserBooksResponse {
+  message: string;
+  status: number;
+  lang: string;
+  data: {
+    items: BookItem[];
+    pagination: Pagination;
+  };
+}
 export interface BooksStatsResponse {
   message?: string;
   status?: number;

@@ -31,6 +31,7 @@ const routeResources: Record<string, string[]> = {
   sessions: ["sessions"],
   agenda: ["calendar", "sessions"],
   feedback: ["feedback"],
+  "monthly-reports": ["monthly_reports", "reports"],
   exams: ["exams"],
   "daily-quran": ["daily_quran", "daily_quran_recitation"],
   assignments: ["homework", "assignments"],

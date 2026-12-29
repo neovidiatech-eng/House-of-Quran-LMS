@@ -6,10 +6,10 @@ import ViewSessionModal from '../../../components/modals/ViewSessionModal';
 import { Schedule } from '../../../types/scheduales';
 import { useSubjects } from '../../../features/admin/hooks/useSubjects';
 import { Subject } from '../../../types/subject';
-import { useJoinToSession, useUserSessions, useEndSession } from '../../../hooks/useSessions';
+import { useJoinToSession, useUserSessions } from '../../../hooks/useSessions';
 import { TableSkeleton } from '../../../components/ui/CustomSkeleton';
 import CreateRequestModal from '../../../components/modals/CreateRequestModal';
-import FeedbackModal from '../components/FeedbackModal';
+import TeacherFeedbackModal from '../components/TeacherFeedbackModal';
 import ViolationGuidelinesModal from '../../../components/modals/ViolationGuidelinesModal';
 import { leaveSession } from '../../../services/SessionsServices';
 import { Tooltip } from 'antd';
@@ -40,7 +40,7 @@ export default function Sessions() {
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [sessionForRequest, setSessionForRequest] = useState<Schedule | null>(null);
 
-  // Update current time every 30 seconds to refresh "Join" button state
+  // Update current time every 30 seconds to refresh the session end state
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
@@ -51,11 +51,9 @@ export default function Sessions() {
     return status === 'completed' || status === 'cancelled' || status === 'ended';
   };
 
-  const isJoinable = (startTime: string, _endTime?: string, _link?: string) => {
-    if (!startTime) return false;
-    const start = new Date(startTime);
-    const fiveMinutesBefore = new Date(start.getTime() - 300000);
-    return now >= fiveMinutesBefore;
+  const isJoinable = (endTime?: string) => {
+    if (!endTime) return false;
+    return now <= new Date(endTime);
   };
 
   const isEndable = (startTime: string) => {
@@ -67,7 +65,6 @@ export default function Sessions() {
 
   const { data: sessionResponse, isLoading } = useUserSessions(debouncedSearch);
   const { mutateAsync: joinToSession, isPending: isJoining } = useJoinToSession();
-  const { mutateAsync: endSession } = useEndSession();
   useEffect(() => {
     if (searchTerm.length > 2) {
       setDebouncedSearch(searchTerm);
@@ -484,8 +481,8 @@ export default function Sessions() {
                               setSessionToJoin(session);
                               setIsGuidelinesModalOpen(true);
                             }}
-                            disabled={isJoining || isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium whitespace-nowrap ${isSessionCompletedOrEnded(session) || !isJoinable(session.start_time, session.end_time, session.link)
+                            disabled={isJoining || isSessionCompletedOrEnded(session) || !isJoinable(session.end_time)}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all font-medium whitespace-nowrap ${isSessionCompletedOrEnded(session) || !isJoinable(session.end_time)
                                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-60'
                                 : 'bg-green-600 text-white hover:bg-green-700 shadow-sm hover:shadow-md'
                               } ${isJoining ? 'opacity-50 cursor-wait' : ''}`}
@@ -636,15 +633,18 @@ export default function Sessions() {
         sessionTitle={sessionForRequest?.title || undefined}
       />
 
-      <FeedbackModal
-        visible={showFeedbackModal}
+      {showFeedbackModal && sessionForFeedback && <TeacherFeedbackModal
+        key={sessionForFeedback.id}
         onClose={() => {
           setShowFeedbackModal(false);
           setSessionForFeedback(null);
         }}
-        sessionId={sessionForFeedback?.id || ""}
-        sessionTitle={sessionForFeedback?.title || ""}
-      />
+        session={sessionForFeedback}
+        occurrences={sessionForFeedback.parent_recurring_id
+          ? scheduleData.filter(s => s.parent_recurring_id === sessionForFeedback.parent_recurring_id)
+          : []}
+        onSelectSession={setSessionForFeedback}
+      />}
 
       <ViolationGuidelinesModal
         isOpen={isGuidelinesModalOpen}
@@ -683,16 +683,6 @@ export default function Sessions() {
             setShowFeedbackModal(true);
           } catch (error) {
             console.error('Leave session error:', error);
-          } finally {
-            setActiveMeeting(null);
-          }
-        }}
-        onEndSession={async () => {
-          if (!activeMeeting?.session.id) return;
-          try {
-            await endSession(activeMeeting.session.id);
-          } catch (error) {
-            console.error('End session error:', error);
           } finally {
             setActiveMeeting(null);
           }

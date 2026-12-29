@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createStudent, deleteStudent, getStudentById, getStudents, GetStudentsParams, updateStudent, updateStudentPlan } from "../services/StudentServices";
-import { Student } from "../../../types/student";
+import { Student, StudentsFetchResponse } from "../../../types/student";
 import { StudentFormData } from "../../../lib/schemas/StudentSchema";
 import { message } from "antd";
 
 export const useStudents = (params: GetStudentsParams = {}, options?: any) => {
-    return useQuery({
+    return useQuery<StudentsFetchResponse>({
         queryKey: ["students", params],
         queryFn: () => getStudents(params),
         staleTime: 60 * 1000,
@@ -58,7 +58,7 @@ export const useUpdateStudentPlan = () => {
     const queryClient = useQueryClient();
     return useMutation<void, Error, { id: string; planId: string }>({
         mutationFn: ({ id, planId }) => updateStudentPlan(id, planId),
-        onSuccess: (data:any) => {
+        onSuccess: (data: any) => {
             queryClient.invalidateQueries({ queryKey: ['students'] });
             message.success(data.message || 'Student Plan Updated Successfully');
         }

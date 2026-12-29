@@ -16,7 +16,7 @@ import ViewSessionModal from "../../../components/modals/ViewSessionModal";
 import EditSessionModal from "../../../components/modals/EditSessionModal";
 import JitsiMeetingModal, { JitsiRoomData } from "../../../components/modals/JitsiMeetingModal";
 import { useUpdateSchedule } from "../hooks/useSchedules";
-import { useEndSession, useJoinToSession } from "../../../hooks/useSessions";
+import { useJoinToSession } from "../../../hooks/useSessions";
 import { leaveSession } from "../../../services/SessionsServices";
 import { Student, StudentsFetchResponse } from "../../../types/student";
 
@@ -86,7 +86,6 @@ export default function Dashboard() {
   const [activeMeeting, setActiveMeeting] = useState<{ session: Schedule; roomData: JitsiRoomData } | null>(null);
   const updateSchedule = useUpdateSchedule();
   const { mutateAsync: joinToSession, isPending: isJoining } = useJoinToSession();
-  const { mutateAsync: endSession } = useEndSession();
 
   const { data: stats, isLoading, isError } = useAdminDashboard();
   const { data: logsData, isLoading: logsLoading } = useActivityLogs();
@@ -446,10 +445,6 @@ export default function Dashboard() {
         isTeacher
         onLeave={async () => {
           if (activeMeeting?.session.id) await leaveSession(activeMeeting.session.id);
-          setActiveMeeting(null);
-        }}
-        onEndSession={async () => {
-          if (activeMeeting?.session.id) await endSession(activeMeeting.session.id);
           setActiveMeeting(null);
         }}
       />

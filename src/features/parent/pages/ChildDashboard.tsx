@@ -1,7 +1,7 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useParams, Link } from 'react-router-dom';
+import MonthlyReportsPage from '../../../pages/MonthlyReportsPage';
 import { useParentChildren } from '../hooks/useParentChildren';
-import { ArrowLeft, ArrowRight, Calendar, FileText, BookOpen, CheckSquare, User } from 'lucide-react';
+import { ClipboardList, ArrowLeft, ArrowRight, Calendar, FileText, BookOpen, CheckSquare, User } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
 import StudentSessionsTable from '../components/StudentSessionsTable';
@@ -11,8 +11,6 @@ import StudentAttendanceTable from '../components/StudentAttendanceTable';
 
 export default function ChildDashboard() {
   const { studentId, tab } = useParams<{ studentId: string; tab: string }>();
-  const navigate = useNavigate();
-  const { t } = useTranslation();
   const { language } = useLanguage();
   const isRtl = language === 'ar';
 
@@ -27,6 +25,7 @@ export default function ChildDashboard() {
     { id: 'exams', label: isRtl ? 'الامتحانات' : 'Exams', icon: FileText },
     { id: 'homeworks', label: isRtl ? 'الواجبات' : 'Homeworks', icon: BookOpen },
     { id: 'attendance', label: isRtl ? 'الحضور' : 'Attendance', icon: CheckSquare },
+    { id: 'monthly-reports', label: isRtl ? 'التقارير الشهرية' : 'Monthly reports', icon: ClipboardList },
   ];
 
   if (!studentId) return null;
@@ -58,7 +57,7 @@ export default function ChildDashboard() {
         </div>
 
         {/* Tabs Section integrated in header area for desktop */}
-        <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar">
+        <div className="flex flex-wrap gap-2 w-full md:w-auto pb-2 md:pb-0 no-scrollbar">
           {tabs.map((t) => {
             const isActive = currentTab === t.id;
             const Icon = t.icon;
@@ -81,6 +80,11 @@ export default function ChildDashboard() {
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden min-h-[400px]">
+        {currentTab === 'monthly-reports' && (
+          <div className="p-3 sm:p-6">
+            <MonthlyReportsPage key={studentId} childId={studentId} />
+          </div>
+        )}
         {currentTab === 'sessions' && <StudentSessionsTable studentId={studentId} />}
         {currentTab === 'exams' && <StudentExamsTable studentId={studentId} />}
         {currentTab === 'homeworks' && <StudentHomeworksTable studentId={studentId} />}

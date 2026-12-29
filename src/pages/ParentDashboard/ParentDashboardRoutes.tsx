@@ -24,6 +24,7 @@ const ExamsPage = lazyWithRetry(() => import('../../features/parent/pages/Exams'
 const AssignmentsPage = lazyWithRetry(() => import('../../features/parent/pages/Assignments'));
 const ChildrenPage = lazyWithRetry(() => import('../../features/parent/pages/Children'));
 const ChildDashboard = lazyWithRetry(() => import('../../features/parent/pages/ChildDashboard'));
+const MonthlyReports = lazyWithRetry(() => import('../MonthlyReportsPage'));
 
 export const parentDashboardRoutes: ParentRouteConfig[] = [
       {
@@ -59,5 +60,12 @@ export const parentDashboardRoutes: ParentRouteConfig[] = [
         icon: ClipboardList,
         path: 'assignments',
         element: <AssignmentsPage />,
+      },
+      {
+        id: 'parent-monthlyReports',
+        label: 'sidebar_monthlyReports',
+        icon: FileText,
+        path: 'monthly-reports',
+        element: <MonthlyReports />,
       },
     ]

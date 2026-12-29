@@ -5,11 +5,9 @@ import {
   Video,
   AlertCircle,
   Calendar,
-  MonitorPlay,
   AlertTriangle,
   BookOpen,
   Layers,
-  Bell,
 } from 'lucide-react';
 
 import { useForm, Controller } from 'react-hook-form';

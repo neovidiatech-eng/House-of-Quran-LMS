@@ -218,8 +218,20 @@ export interface GetUserSchedulesResponse {
 }
 
 export interface SendReviewSchedulePayload {
-    comment: string;
-    rating: number;
-    teacherAttended: boolean;
-    studentAttended: boolean;
+    comment?: string;
+    rating?: number;
+    teacherAttended?: boolean;
+    studentAttended?: boolean;
+    studentId?: string;
+    newMemorization?: string;
+    revision?: string;
+    tajweed?: string;
+    recitation?: string;
+    noorAlBayan?: string;
+    sessionGrade?: 'EXCELLENT' | 'VERY_GOOD' | 'GOOD' | 'NEEDS_FOLLOW_UP';
+    cameraCommitment?: 'EXCELLENT' | 'VERY_GOOD' | 'GOOD';
+    audioConnectionQuality?: 'EXCELLENT' | 'VERY_GOOD' | 'GOOD';
+    teacherInteraction?: 'EXCELLENT' | 'VERY_GOOD' | 'GOOD';
+    tajweedMastery?: 'EXCELLENT' | 'VERY_GOOD' | 'GOOD';
+    isExcusedAbsence?: boolean;
 }

@@ -20,7 +20,8 @@ import {
   ShieldAlert,
   DollarSign,
   Coins,
-  Repeat
+  Repeat,
+  FileBarChart
 } from 'lucide-react';
 
 export interface RouteConfig {
@@ -127,6 +128,12 @@ export const supervisorDashboardRoutes: RouteConfig[] = [
         label: "sidebar_feedback",
         icon: MessageSquare,
         path: "feedback",
+      },
+      {
+        id: "monthly-reports",
+        label: "sidebar_monthlyReports",
+        icon: FileBarChart,
+        path: "monthly-reports",
       },
       {
         id: "exams",

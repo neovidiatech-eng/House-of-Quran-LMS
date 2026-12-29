@@ -23,8 +23,3 @@ export const leaveSession = async (id: string) => {
     const response = await api.post(`/schedules/${id}/leave`);
     return response.data;
 }
-
-export const endSessionForAll = async (id: string) => {
-    const response = await api.post(`/schedules/${id}/end`);
-    return response.data;
-}

@@ -1,10 +1,9 @@
 import { useState, useMemo, useEffect } from 'react';
-import { X, Eye, EyeOff, Lock, UserCheck, Users } from 'lucide-react';
+import { X, Eye, EyeOff, Lock, UserCheck } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import CustomSelect from '../ui/CustomSelect';
 import { useForm, Controller } from 'react-hook-form';
 import { DEFAULT_COUNTRIES } from '../../consts/countries';
-import { useStudents } from '../../features/admin/hooks/useStudents';
 import { Moderator, UpdateModeratorInput } from '../../types/moderator';
 
 interface EditModeratorModalProps {
@@ -22,7 +21,6 @@ interface FormValues {
   password?: string;
   age?: string;
   gender: 'male' | 'female';
-  studentIds?: string[];
   status: 'active' | 'inactive' | string;
 }
 
@@ -36,12 +34,8 @@ export default function EditModeratorModal({
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: studentsResponse } = useStudents({ limit: 100 }) as any;
-  const students = studentsResponse?.data?.studentsData || [];
 
-  const defaultStudentIds = useMemo(() => {
-    return moderator?.studentModerators?.map((sm) => sm.studentId) || [];
-  }, [moderator]);
+  
 
   const {
     register,
@@ -58,7 +52,6 @@ export default function EditModeratorModal({
       password: '',
       age: '',
       gender: (moderator?.gender as 'male' | 'female') || 'male',
-      studentIds: defaultStudentIds,
       status: moderator?.status || 'active',
     },
   });
@@ -73,7 +66,6 @@ export default function EditModeratorModal({
         password: '',
         age: '',
         gender: (moderator.gender as 'male' | 'female') || 'male',
-        studentIds: moderator.studentModerators?.map((sm) => sm.studentId) || [],
         status: moderator.status || 'active',
       });
     }
@@ -99,18 +91,7 @@ export default function EditModeratorModal({
     }));
   }, [displayNames]);
 
-  const studentOptions = useMemo(() => {
-    return students.map((s: any) => ({
-      value: s.id,
-      searchText: `${s.user?.name || ''} ${s.user?.email || ''} ${s.user?.phone || ''}`,
-      label: (
-        <div className="flex justify-between items-center w-full py-0.5">
-          <span className="font-medium text-gray-800">{s.user?.name || s.id}</span>
-          <span className="text-xs text-gray-400">{s.user?.email || s.country || ''}</span>
-        </div>
-      ),
-    }));
-  }, [students]);
+ 
 
   const onFormSubmit = async (values: FormValues) => {
     if (!moderator) return;
@@ -122,7 +103,6 @@ export default function EditModeratorModal({
         codeCountry: values.codeCountry,
         phone: values.phone.trim(),
         gender: values.gender,
-        studentIds: values.studentIds || [],
         status: values.status,
       };
       if (values.password && values.password.trim()) {
@@ -315,27 +295,6 @@ export default function EditModeratorModal({
               />
             </div>
 
-            {/* Assign Students */}
-            <div className="md:col-span-2">
-              <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
-                <Users className="w-4 h-4 text-gray-500" />
-                <span>{t('assignStudents') || 'إسناد الطلاب'}</span>
-              </label>
-              <Controller
-                name="studentIds"
-                control={control}
-                render={({ field }) => (
-                  <CustomSelect
-                    mode="multiple"
-                    options={studentOptions}
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t('selectStudents') || 'اختر الطلاب المسندين لهذا المشرف...'}
-                    className="w-full h-full"
-                  />
-                )}
-              />
-            </div>
           </div>
 
           {/* Modal Footer */}

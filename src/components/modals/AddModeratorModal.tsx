@@ -1,10 +1,9 @@
 import { useState, useMemo } from 'react';
-import { X, Eye, EyeOff, Lock, UserCheck, Users } from 'lucide-react';
+import { X, Eye, EyeOff, Lock, UserCheck } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import CustomSelect from '../ui/CustomSelect';
 import { useForm, Controller } from 'react-hook-form';
 import { DEFAULT_COUNTRIES } from '../../consts/countries';
-import { useStudents } from '../../features/admin/hooks/useStudents';
 import { CreateModeratorInput } from '../../types/moderator';
 
 interface AddModeratorModalProps {
@@ -29,8 +28,6 @@ export default function AddModeratorModal({ isOpen, onClose, onSubmit }: AddMode
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: studentsResponse } = useStudents({ limit: 1000 });
-  const students = studentsResponse?.data?.studentsData || [];
 
   const {
     register,
@@ -47,7 +44,6 @@ export default function AddModeratorModal({ isOpen, onClose, onSubmit }: AddMode
       password: '',
       age: '',
       gender: 'male',
-      studentIds: [],
     },
   });
 
@@ -71,18 +67,6 @@ export default function AddModeratorModal({ isOpen, onClose, onSubmit }: AddMode
     }));
   }, [displayNames]);
 
-  const studentOptions = useMemo(() => {
-    return students.map((s) => ({
-      value: s.id,
-      searchText: `${s.user?.name || ''} ${s.user?.email || ''} ${s.user?.phone || ''}`,
-      label: (
-        <div className="flex justify-between items-center w-full py-0.5">
-          <span className="font-medium text-gray-800">{s.user?.name || s.id}</span>
-          <span className="text-xs text-gray-400">{s.user?.email || s.country || ''}</span>
-        </div>
-      ),
-    }));
-  }, [students]);
 
   const onFormSubmit = async (values: FormValues) => {
     try {
@@ -95,7 +79,6 @@ export default function AddModeratorModal({ isOpen, onClose, onSubmit }: AddMode
         password: values.password || undefined,
         age: values.age ? Number(values.age) : undefined,
         gender: values.gender,
-        studentIds: values.studentIds || [],
       });
       reset();
       onClose();
@@ -242,7 +225,7 @@ export default function AddModeratorModal({ isOpen, onClose, onSubmit }: AddMode
             </div>
 
             {/* Gender */}
-            <div>
+            <div className='col-span-2'> 
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 {t('gender') || 'النوع'} <span className="text-red-500">*</span>
               </label>
@@ -261,31 +244,6 @@ export default function AddModeratorModal({ isOpen, onClose, onSubmit }: AddMode
                   />
                 )}
               />
-            </div>
-
-            {/* Assign Students */}
-            <div className="md:col-span-2">
-              <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
-                <Users className="w-4 h-4 text-gray-500" />
-                <span>{t('assignStudents') || 'إسناد الطلاب'}</span>
-              </label>
-              <Controller
-                name="studentIds"
-                control={control}
-                render={({ field }) => (
-                  <CustomSelect
-                    mode="multiple"
-                    options={studentOptions}
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t('selectStudents') || 'اختر الطلاب المسندين لهذا المشرف...'}
-                    className="w-full h-full"
-                  />
-                )}
-              />
-              <p className="text-xs text-gray-400 mt-1">
-                {t('assignStudentsHint') || 'يمكنك اختيار طالب أو أكثر لإسنادهم إلى هذا المشرف'}
-              </p>
             </div>
           </div>
 

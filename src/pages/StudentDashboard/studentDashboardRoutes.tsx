@@ -10,7 +10,8 @@ import {
   User,
   MessageSquare,
   Send,
-  AlertCircle
+  AlertCircle,
+  FileBarChart
 } from 'lucide-react';
 
 export interface StudentRouteConfig {
@@ -33,9 +34,11 @@ const DailyQuranPage = lazyWithRetry(() => import('../../features/student/pages/
 const AssignmentsPage = lazyWithRetry(() => import('../../features/student/pages/Assignments'));
 const ProfilePage = lazyWithRetry(() => import('../../features/student/pages/Profile'));
 const LMSCoursesPage = lazyWithRetry(() => import('../../features/student/pages/LMSCourses/LMSCourses'));
+const UserBooksPage = lazyWithRetry(() => import('../../features/books/pages/UserBooks'));
 const ChatPage = lazyWithRetry(() => import('../../features/student/pages/Chat'));
 const RequestsPage = lazyWithRetry(() => import('../../features/student/pages/Requests'));
 const NotificationsPage = lazyWithRetry(() => import('../../features/admin/pages/Notifications'));
+const MonthlyReports = lazyWithRetry(()=>import("../MonthlyReportsPage"))
 
 export const studentDashboardRoutes: StudentRouteConfig[] = [
   {
@@ -56,6 +59,13 @@ export const studentDashboardRoutes: StudentRouteConfig[] = [
         icon: Play,
         path: 'lms-courses',
         element: <LMSCoursesPage />,
+      },
+      {
+        id: 'student-lms-books',
+        label: 'sidebar_books',
+        icon: BookOpen,
+        path: 'lms-books',
+        element: <UserBooksPage />,
       },
     ],
   },
@@ -109,6 +119,13 @@ export const studentDashboardRoutes: StudentRouteConfig[] = [
     path: 'profile',
     element: <ProfilePage />,
   },
+      {
+        id: 'student-monthlyReports',
+        label: 'sidebar_monthlyReports',
+        icon: FileBarChart,
+        path: 'monthly-reports',
+        element: <MonthlyReports />,
+      },
   {
     id: 'student-chat',
     label: 'sidebar_chat',

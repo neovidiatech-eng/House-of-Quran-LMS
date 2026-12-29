@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useParentChildren } from '../hooks/useParentChildren';
 import { TableSkeleton } from '../../../components/ui/CustomSkeleton';
 import { useNavigate } from 'react-router-dom';
-import { Star, Calendar, BookOpen, FileText, CheckSquare, Award, Mail, Globe, CalendarDays, User as UserIcon } from 'lucide-react';
+import { ClipboardList, Star, Calendar, BookOpen, FileText, CheckSquare, Award, Mail, Globe, CalendarDays, User as UserIcon } from 'lucide-react';
 import { useSettings } from '../../../contexts/SettingsContext';
 
 export default function Children() {
@@ -171,6 +171,15 @@ export default function Children() {
                       <CheckSquare className="w-5 h-5" />
                     </div>
                     <span className="text-sm font-semibold">{isRtl ? 'الحضور' : 'Attendance'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/parent-dashboard/children/${child.id}/monthly-reports`)}
+                    className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm font-semibold text-primary-dark transition-colors hover:bg-primary hover:text-white"
+                  >
+                    <ClipboardList className="h-5 w-5" />
+                    {isRtl ? 'التقارير الشهرية' : 'Monthly reports'}
                   </button>
                 </div>
               </div>

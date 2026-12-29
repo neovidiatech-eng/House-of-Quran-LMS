@@ -326,9 +326,6 @@ export default function ModeratorPage() {
                     {t('gender')}
                   </th>
                   <th className="px-6 py-4 text-start text-xs font-bold text-gray-600 uppercase tracking-wider">
-                    {t('assignedStudents') || 'الطلاب المسندين'}
-                  </th>
-                  <th className="px-6 py-4 text-start text-xs font-bold text-gray-600 uppercase tracking-wider">
                     {t('status')}
                   </th>
                   <th className="px-6 py-4 text-start text-xs font-bold text-gray-600 uppercase tracking-wider">
@@ -352,8 +349,7 @@ export default function ModeratorPage() {
                   </tr>
                 ) : (
                   currentModerators.map((moderator) => {
-                    const studentCount = moderator.studentModerators?.length || 0;
-                    const isActive = moderator.status === 'active' || moderator.user?.status === 'active';
+                      const isActive = moderator.status === 'active' || moderator.user?.status === 'active';
 
                     return (
                       <tr key={moderator.id} className="hover:bg-gray-50/80 transition-colors">
@@ -395,18 +391,6 @@ export default function ModeratorPage() {
                           >
                             {moderator.gender === 'male' ? (t('male') || 'ذكر') : (t('female') || 'أنثى')}
                           </span>
-                        </td>
-
-                        {/* Assigned Students */}
-                        <td className="px-6 py-4">
-                          <button
-                            onClick={() => handleView(moderator)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors"
-                            title={t('viewModerator') || 'عرض الطلاب'}
-                          >
-                            <Users className="w-3.5 h-3.5" />
-                            <span>{studentCount} {t('students') || 'طلاب'}</span>
-                          </button>
                         </td>
 
                         {/* Status */}

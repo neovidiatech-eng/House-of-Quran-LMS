@@ -23,7 +23,10 @@ import {
   ShieldCheck,
   Repeat,
   Trophy,
-  MessageSquare
+  MessageSquare,
+  FileBarChart,
+  Bell
+
 } from 'lucide-react';
 import TransactionRequests from "../../features/admin/pages/TransactionRequests";
 
@@ -77,6 +80,7 @@ const RanksPage = lazyWithRetry(() => import("../../features/admin/pages/Ranks")
 const NotificationsPage = lazyWithRetry(() => import("../../features/admin/pages/Notifications"));
 
 const ModeratorsPage = lazyWithRetry(() => import("../../features/admin/pages/ModeratorsRequests"));
+const MonthlyReportsPage = lazyWithRetry(() => import("../MonthlyReportsPage"))
 
 export const adminDashboardRoutes: RouteConfig[] = [
   {
@@ -179,6 +183,14 @@ export const adminDashboardRoutes: RouteConfig[] = [
         path: "subjects",
         element: <SubjectsPage />,
       },
+
+      {
+        id: "monthly-reports",
+        label: "sidebar_monthlyReports",
+        icon: FileBarChart,
+        path: "monthly-reports",
+        element: <MonthlyReportsPage />,
+      },
     ],
   },
   {
@@ -252,11 +264,11 @@ export const adminDashboardRoutes: RouteConfig[] = [
         element: <TeacherSubscriptionsPage />,
       },
       {
-        id:"moderators-subscriptions",
-        label:"sidebar_moderators_subscriptions",
-        icon:UserCheck,
-        path:"moderators-subscriptions",
-        element:<ModeratorsPage />
+        id: "moderators-subscriptions",
+        label: "sidebar_moderators_subscriptions",
+        icon: UserCheck,
+        path: "moderators-subscriptions",
+        element: <ModeratorsPage />
       },
       {
         id: "all-subscriptions",
@@ -334,10 +346,10 @@ export const adminDashboardRoutes: RouteConfig[] = [
     path: "violations",
     element: <ViolationsPage />,
   },
-    {
+  {
     id: "notifications",
     label: "sidebar_notifications",
-    icon: AlertCircle,
+    icon: Bell,
     path: "notifications",
     element: <NotificationsPage />,
   },

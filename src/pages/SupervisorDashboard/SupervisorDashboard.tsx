@@ -31,6 +31,7 @@ const TeacherAvailabilityPage = lazyWithRetry(() => import("../../features/admin
 const SubjectsPage = lazyWithRetry(() => import("../../features/admin/pages/Subjects"));
 const AgendaPage = lazyWithRetry(() => import("../../features/admin/pages/Agenda"));
 const FeedbackPage = lazyWithRetry(() => import("../../features/admin/pages/Feedback"));
+const MonthlyReportsPage = lazyWithRetry(() => import("../MonthlyReportsPage"));
 const DailyQuranPage = lazyWithRetry(() => import("../../features/admin/pages/DailyQuran"));
 const SubscriptionRequestsPage = lazyWithRetry(() => import("../../features/admin/pages/SubscriptionRequests"));
 const TeacherSubscriptionsPage = lazyWithRetry(() => import("../../features/admin/pages/TeacherSubscriptions"));
@@ -100,6 +101,7 @@ export default function SupervisorDashboard() {
               <Route path="subjects" element={<SubjectsPage />} />
               <Route path="agenda" element={<AgendaPage />} />
               <Route path="feedback" element={<FeedbackPage />} />
+              <Route path="monthly-reports" element={<MonthlyReportsPage />} />
               <Route path="daily-quran" element={<DailyQuranPage />} />
               <Route path="subscription-requests" element={<SubscriptionRequestsPage />} />
               <Route path="teacher-subscriptions" element={<TeacherSubscriptionsPage />} />

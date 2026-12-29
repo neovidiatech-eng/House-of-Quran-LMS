@@ -28,8 +28,12 @@ export const useSendReview = () => {
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: (payload: { id: string, data: SendReviewSchedulePayload }) => SendFeedBack(payload.id, payload.data),
-        onSuccess: () => {
+        onSuccess: (_, { data }) => {
             queryClient.invalidateQueries({ queryKey: ["user-sessions"] })
+            queryClient.invalidateQueries({ queryKey: ["feedback"] })
+            if ("sessionGrade" in data) {
+                queryClient.invalidateQueries({ queryKey: ["monthly-reports"] })
+            }
         },
     })
 }

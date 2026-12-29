@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { JitsiMeeting } from '@jitsi/react-sdk';
-import { ExternalLink, LogOut, PhoneOff, Maximize2, Minimize2 } from 'lucide-react';
+import { ExternalLink, LogOut, Maximize2, Minimize2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import ConfirmModal from './ConfirmModal';
 
 export interface JitsiRoomData {
   domain: string;
@@ -19,7 +18,6 @@ interface JitsiMeetingModalProps {
   sessionTitle?: string;
   isTeacher?: boolean;
   onLeave: () => Promise<void> | void;
-  onEndSession?: () => Promise<void> | void;
   userName?: string;
   userEmail?: string;
 }
@@ -31,24 +29,16 @@ export default function JitsiMeetingModal({
   sessionTitle,
   isTeacher = false,
   onLeave,
-  onEndSession,
   userName,
   userEmail,
 }: JitsiMeetingModalProps) {
   const { i18n } = useTranslation();
   const isRtl = i18n.language.startsWith('ar');
-  const [showEndConfirm, setShowEndConfirm] = useState(false);
-  const [isEnding, setIsEnding] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const role = (localStorage.getItem('role') || '').trim().toLowerCase();
   const isAdminRole = role.includes('admin');
-  const canEndSession = Boolean(
-    isTeacher &&
-    (role === 'teacher' || isAdminRole) &&
-    onEndSession
-  );
 
   if (!isOpen || !roomData) return null;
 
@@ -61,20 +51,6 @@ export default function JitsiMeetingModal({
       console.error('Leave session error:', err);
     } finally {
       setIsLeaving(false);
-    }
-  };
-
-  const handleConfirmEnd = async () => {
-    if (!canEndSession || !onEndSession) return;
-    try {
-      setIsEnding(true);
-      await onEndSession();
-      setShowEndConfirm(false);
-      onClose();
-    } catch (err) {
-      console.error('End session error:', err);
-    } finally {
-      setIsEnding(false);
     }
   };
 
@@ -154,19 +130,6 @@ export default function JitsiMeetingModal({
                 <LogOut className="w-4 h-4" />
                 <span>{isRtl ? 'مغادرة الجلسة' : 'Leave Session'}</span>
               </button>
-
-              {/* Teacher Only: End Session for Everyone */}
-              {canEndSession && (
-                <button
-                  type="button"
-                  onClick={() => setShowEndConfirm(true)}
-                  disabled={isEnding}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium transition-colors shadow-sm"
-                >
-                  <PhoneOff className="w-4 h-4" />
-                  <span>{isRtl ? 'إنهاء الجلسة للجميع' : 'End Session'}</span>
-                </button>
-              )}
             </div>
           </div>
 
@@ -292,21 +255,6 @@ export default function JitsiMeetingModal({
           </div>
         </div>
       </div>
-
-      {/* Confirmation Modal for Ending Session */}
-      <ConfirmModal
-        isOpen={showEndConfirm && canEndSession}
-        onClose={() => setShowEndConfirm(false)}
-        onConfirm={handleConfirmEnd}
-        title={isRtl ? 'إنهاء الجلسة للجميع' : 'End Session for Everyone'}
-        message={
-          isRtl
-            ? 'هل أنت متأكد من رغبتك في إنهاء الجلسة للجميع؟ سيتم إغلاق الغرفة واحتساب الجلسة كمكتملة وتسجيل المستحقات.'
-            : 'Are you sure you want to end this session for all participants? This will mark the session as completed.'
-        }
-        confirmText={isRtl ? 'نعم، أنهِ الجلسة' : 'Yes, End Session'}
-        cancelText={isRtl ? 'إلغاء' : 'Cancel'}
-      />
     </>
   );
 }
