@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -36,6 +37,15 @@ export default function BookFormModal({ book, isSaving, onSubmit, onClose }: Pro
   const cover = useCoverUpload(book?.coverImg);
   const [submitError, setSubmitError] = useState('');
 
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
   const {
     register,
     control,
@@ -58,30 +68,43 @@ export default function BookFormModal({ book, isSaving, onSubmit, onClose }: Pro
 
   const error = cover.error || submitError;
 
-  return (
+  return createPortal((
     <div
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[1000] flex h-dvh w-full items-center justify-center overflow-y-auto bg-slate-950/55 p-3 backdrop-blur-[2px] sm:p-6"
       onClick={e => {
         if (e.target === e.currentTarget && !isSaving) onClose();
       }}
+      onKeyDown={e => {
+        if (e.key === 'Escape' && !isSaving) onClose();
+      }}
     >
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
-        <div className="flex items-center justify-between p-5 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-gray-900">
-            {book ? t('books.editTitle') : t('books.addTitle')}
-          </h2>
+      <style>{`.book-form-scroll-area{scrollbar-width:none;-ms-overflow-style:none}.book-form-scroll-area::-webkit-scrollbar{display:none;width:0;height:0}`}</style>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="book-form-modal-title"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      >
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <div>
+            <h2 id="book-form-modal-title" className="text-lg font-bold text-slate-900">
+              {book ? t('books.editTitle') : t('books.addTitle')}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="p-2 hover:bg-gray-100 rounded-lg disabled:opacity-50"
+            aria-label={t('common.cancel')}
+            className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
           >
-            <X className="w-5 h-5 text-gray-500" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={submit} className="p-5 space-y-5" noValidate>
-          <CoverPicker preview={cover.preview} onSelect={cover.select} />
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
+          <div className="book-form-scroll-area min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6">
+            <CoverPicker preview={cover.preview} onSelect={cover.select} />
 
           <FormField label={t('books.name')} required error={errors.name?.message}>
             <input
@@ -126,21 +149,22 @@ export default function BookFormModal({ book, isSaving, onSubmit, onClose }: Pro
             )}
           />
 
-          {error && <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>}
+            {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          </div>
 
-          <div className="flex items-center gap-3 pt-3 border-t border-gray-100">
+          <div className="flex shrink-0 items-center gap-3 border-t border-slate-100 bg-white px-4 py-3 sm:px-6">
             <button
               type="button"
               onClick={onClose}
               disabled={isSaving}
-              className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+              className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="flex-1 btn-primary text-white rounded-xl px-4 py-3 text-sm font-medium disabled:opacity-50"
+              className="btn-primary flex-1 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? t('common.saving') : t('common.save')}
             </button>
@@ -148,5 +172,5 @@ export default function BookFormModal({ book, isSaving, onSubmit, onClose }: Pro
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }

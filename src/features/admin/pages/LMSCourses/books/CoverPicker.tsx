@@ -13,10 +13,10 @@ export default function CoverPicker({ preview, onSelect }: Props) {
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-2">{t('books.cover')}</label>
 
-      <label className="relative flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 cursor-pointer hover:border-primary transition-colors overflow-hidden">
+      <label className="relative flex h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition hover:border-primary hover:bg-slate-50/70 sm:h-44">
         {preview ? (
           <>
-            <img src={preview} alt="Book Cover" className="w-full h-full object-contain" />
+            <img src={preview} alt={t('books.cover')} className="h-full w-full object-contain" />
             <span className="absolute bottom-3 bg-black/60 text-white text-xs px-3 py-2 rounded-lg">
               {t('books.changeCover')}
             </span>
