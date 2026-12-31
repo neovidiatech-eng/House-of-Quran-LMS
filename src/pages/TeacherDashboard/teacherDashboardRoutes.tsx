@@ -25,6 +25,7 @@ const LMSCoursesPage = lazyWithRetry(() => import('../../features/teacher/pages/
 const UserBooksPage = lazyWithRetry(() => import('../../features/books/pages/UserBooks'));
 const SessionsPage = lazyWithRetry(() => import('../../features/teacher/pages/Sessions'));
 const AgendaPage = lazyWithRetry(() => import('../../features/teacher/pages/Agenda'));
+const SessionReportsPage = lazyWithRetry(() => import('../../features/teacher/pages/SessionReports'));
 const ExamsPage = lazyWithRetry(() => import('../../features/teacher/pages/Exams'));
 const AssignmentsPage = lazyWithRetry(() => import('../../features/teacher/pages/Assignments'));
 const StudentsPage = lazyWithRetry(() => import('../../features/teacher/pages/Students'));
@@ -87,6 +88,13 @@ export const teacherDashboardRoutes: RouteConfig[] = [
         element: <AgendaPage />,
         icon: Calendar,
 
+      },
+      {
+        id: 'feedback',
+        label: 'sidebar_feedback',
+        path: 'feedback',
+        element: <SessionReportsPage />,
+        icon: MessageSquare,
       },
       {
         id: 'exams',

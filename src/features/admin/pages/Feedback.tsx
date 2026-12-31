@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { useFeedback } from "../hooks/useFeedback";
 import { FeedBackItem } from "../../../types/feedback";
 import ViewFeedbackModal from "../../../components/modals/ViewFeedbackModal";
+import FeedbackDetails from "../components/FeedbackDetails";
 import Pagination from "../../../components/ui/Pagination";
 import { Star, Calendar, Clock, Search, MessageSquare, BookOpen } from "lucide-react";
 import { useDebounce } from "../../../hooks/useDebounce";
 
 const FeedbackPage = () => {
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const language = i18n.language.split('-')[0] || 'en';
     const [page, setPage] = useState(1);
     const limit = 15;
@@ -211,6 +212,12 @@ const FeedbackPage = () => {
                                         <span>{reviewCount} {language === 'ar' ? 'تقييم' : reviewCount === 1 ? 'review' : 'reviews'}</span>
                                     </div>
                                 </div>
+                                <details className="mt-4 cursor-auto border-t pt-3" onClick={(event) => event.stopPropagation()}>
+                                    <summary className="mb-3 cursor-pointer font-semibold text-primary">
+                                        {t("feedbackFields.details")}
+                                    </summary>
+                                    <FeedbackDetails feedback={item} />
+                                </details>
                             </div>
                         );
                     })}

@@ -1,74 +1,14 @@
-import { X, MessageSquare, Star, User, GraduationCap, Calendar, Clock, BookOpen } from 'lucide-react';
+import { X, MessageSquare, Calendar, Clock, BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FeedBackItem, Review } from '../../types/feedback';
+import { FeedBackItem } from '../../types/feedback';
+
+import FeedbackDetails from "../../features/admin/components/FeedbackDetails";
 
 interface ViewFeedbackModalProps {
   isOpen: boolean;
   onClose: () => void;
   feedback: FeedBackItem | null;
 }
-
-const StarRating = ({ rating }: { rating: number }) => (
-  <div className="flex items-center gap-0.5">
-    {[...Array(5)].map((_, i) => (
-      <Star
-        key={i}
-        className={`w-4 h-4 ${i < rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-200'}`}
-      />
-    ))}
-    <span className="text-sm font-bold text-yellow-700 ms-1">{rating}/5</span>
-  </div>
-);
-
-const ReviewCard = ({
-  review,
-  label,
-  icon,
-  iconBg,
-  language,
-}: {
-  review: Review | undefined;
-  label: string;
-  icon: React.ReactNode;
-  iconBg: string;
-  language: string;
-}) => {
-  const noReview = language === 'ar' ? 'لا يوجد تقييم بعد' : 'No review yet';
-
-  return (
-    <div className="bg-white border border-gray-100 shadow-sm rounded-xl p-5 flex flex-col gap-3">
-      {/* Role label */}
-      <div className="flex items-center gap-3">
-        <div className={`p-2 rounded-lg ${iconBg}`}>{icon}</div>
-        <span className="font-bold text-gray-800 text-base">{label}</span>
-      </div>
-
-      {review ? (
-        <>
-          {/* Reviewer name */}
-          <div className="text-sm text-gray-500">
-            {language === 'ar' ? 'بواسطة:' : 'By:'}{' '}
-            <span className="font-semibold text-gray-800">{review.reviewer.name}</span>
-          </div>
-
-          {/* Stars */}
-          <StarRating rating={review.rating} />
-
-          {/* Comment */}
-          <div className="bg-gray-50 rounded-lg p-3 border border-gray-100 min-h-[70px]">
-            <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
-              {review.comment || (language === 'ar' ? 'لا يوجد تعليق' : 'No comment provided')}
-            </p>
-          </div>
-        </>
-      ) : (
-        <div className="bg-gray-50 rounded-lg p-4 border border-dashed border-gray-200 text-center min-h-[80px] flex items-center justify-center">
-          <p className="text-gray-400 text-sm">{noReview}</p>
-        </div>
-      )}
-    </div>
-  );
-};
 
 export default function ViewFeedbackModal({ isOpen, onClose, feedback }: ViewFeedbackModalProps) {
   const { i18n } = useTranslation();
@@ -89,8 +29,6 @@ export default function ViewFeedbackModal({ isOpen, onClose, feedback }: ViewFee
       minute: '2-digit',
     });
 
-  const teacherReview = feedback.reviews?.find((r) => r.role === 'teacher');
-  const studentReview = feedback.reviews?.find((r) => r.role === 'student');
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -179,32 +117,7 @@ export default function ViewFeedbackModal({ isOpen, onClose, feedback }: ViewFee
             </div>
           </div>
 
-          {/* Reviews — Teacher & Student side by side */}
-          <div>
-            <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-              {language === 'ar' ? 'التقييمات' : 'Reviews'}
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Teacher review */}
-              <ReviewCard
-                review={teacherReview}
-                label={language === 'ar' ? 'تقييم المعلم' : 'Teacher Review'}
-                icon={<GraduationCap className="w-5 h-5 text-emerald-600" />}
-                iconBg="bg-emerald-100"
-                language={language}
-              />
-
-              {/* Student review */}
-              <ReviewCard
-                review={studentReview}
-                label={language === 'ar' ? 'تقييم الطالب' : 'Student Review'}
-                icon={<User className="w-5 h-5 text-amber-600" />}
-                iconBg="bg-amber-100"
-                language={language}
-              />
-            </div>
-          </div>
+          <FeedbackDetails feedback={feedback} />
 
           {/* Close button */}
           <div className="flex justify-center pt-2">

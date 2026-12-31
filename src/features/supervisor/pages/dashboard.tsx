@@ -76,16 +76,13 @@ export default function Dashboard() {
 
   const { data: stats, isLoading, isError } = useAdminDashboard();
   const { data: logsData, isLoading: logsLoading } = useActivityLogs();
-  const { data: studentsResponse }: any = useStudentsModerators();
+  const { data: studentsResponse } = useStudentsModerators();
   const { data: teachersResponse } = useTeacher({ limit: 100 });
 
   const studentMap = useMemo(() => {
     const map = new Map<string, string>();
-    const items = studentsResponse?.data?.students?.items || [];
-    const studentsList = items.length 
-      ? items.map((i: any) => i.student).filter(Boolean) 
-      : (studentsResponse?.data?.studentsData || (studentsResponse as any)?.data?.students || (studentsResponse as any)?.data || []);
-    studentsList.forEach((s: any) => {
+    const studentsList = studentsResponse?.data.students.items ?? [];
+    studentsList.forEach((s) => {
       if (s.id && s.user?.name) map.set(s.id, s.user.name);
       if (s.user_id && s.user?.name) map.set(s.user_id, s.user.name);
     });

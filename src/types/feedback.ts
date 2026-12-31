@@ -9,6 +9,7 @@ export interface Pagination{
 export interface Schedule {
     id: string;
     teacherId: string;
+    supervisorId: string | null;
     studentId: string;
     status: string;
     createdAt: string;
@@ -48,7 +49,7 @@ export interface UserReview {
     fcmToken: string;
     age: number;
     city: string;
-    additionalData: any;
+    additionalData: unknown;
 }
 
 // A single review inside a session item
@@ -60,7 +61,19 @@ export interface Review {
     comment: string;
     role: 'student' | 'teacher';
     isHidden: boolean;
+    newMemorization: string | null;
+    revision: string | null;
+    tajweed: string | null;
+    recitation: string | null;
+    noorAlBayan: string | null;
+    sessionGrade: string | null;
+    cameraCommitment: string | null;
+    audioConnectionQuality: string | null;
+    teacherInteraction: string | null;
+    tajweedMastery: string | null;
+    isExcusedAbsence: boolean;
     createdAt: string;
+    updatedAt: string;
 }
 
 // A session item with its reviews (matches actual API: data.items[])

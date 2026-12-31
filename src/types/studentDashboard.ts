@@ -16,6 +16,28 @@ export interface StudentDashboardTeacher {
   };
 }
 
+export interface StudentDashboardData {
+  student: {
+    name: string;
+    email: string;
+    plan: { name_ar: string } | null;
+  };
+  stats: {
+    sessions: { total: number; remaining: number };
+    homeworks: { total: number; pending: number };
+    exams: { total: number; pending: number };
+    courses: { total: number };
+  };
+  todaySchedules: {
+    id: string;
+    title: string | null;
+    start_time: string;
+    status: string;
+    teacher: StudentDashboardTeacher;
+    subject: StudentDashboardSubject;
+  }[];
+}
+
 export interface Exam {
   id: string;
   title: string;

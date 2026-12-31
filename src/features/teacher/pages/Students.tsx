@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Users, Search, Mail, Phone, MessageCircle,Calendar, Book } from 'lucide-react';
+import { Users, Search, Mail, MessageCircle,Calendar, Book } from 'lucide-react';
 import { useSettings } from '../../../contexts/SettingsContext';
 import { useMyStudents } from '../hooks/useMyStudents';
 import { useNavigate } from 'react-router-dom';
@@ -125,10 +125,6 @@ export default function TeacherStudents() {
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Mail className="w-4 h-4 opacity-70" />
                 <span className="truncate" title={student.email}>{student.email}</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Phone className="w-4 h-4 opacity-70" />
-                <span dir="ltr">{student.phone}</span>
               </div>
             </div>
 

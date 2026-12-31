@@ -1,7 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { createTeacher, deleteTeacher, getTeacher, GetTeachersParams, getTeacherById, searchTeacher, updateTeacher, getTeacherStudentsForAdmin, assignStudentHourPrice } from "../services/TeacherServices"
+import { createTeacher, deleteTeacher, getTeacher, GetTeachersParams, getTeacherById, searchTeacher, updateTeacher, getTeacherStudentsForAdmin, assignStudentHourPrice, zeroTeacherBalance } from "../services/TeacherServices"
 import { CreateTeacherInput, TeachersData, UpdateTeacherInput } from "../../../types/teachers"
 import { message } from "antd"
+
+export const useZeroTeacherBalance = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: zeroTeacherBalance,
+        retry: false,
+        onSuccess: () => Promise.all(
+            ["teachers", "transactions", "transaction-stats"].map(key =>
+                queryClient.invalidateQueries({ queryKey: [key] })
+            )
+        ),
+    });
+};
 
 export const useTeacher = (paramsOrSearch?: string | GetTeachersParams) => {
     const isString = typeof paramsOrSearch === 'string';

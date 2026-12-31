@@ -1,15 +1,13 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../../contexts/SettingsContext';
 import {
   Mail, Phone, MapPin,
-  Clock, Wallet, ArrowUpRight,
-  BookOpen, Users, FileText,
+  Clock, Wallet,
+  BookOpen, Users,
   Coins
 } from 'lucide-react';
 import { Spin } from 'antd';
-import { useTeacherProfile, useWithdrawals, useWithdrawRequest } from '../hooks/useTeacherProfile';
-import WithdrawalModal from '../../../components/modals/WithdrawModal';
+import { useTeacherProfile } from '../hooks/useTeacherProfile';
 
 // Internal Withdrawal Modal Component
 
@@ -18,11 +16,8 @@ export default function TeacherProfile() {
   const { i18n } = useTranslation();
   const { settings } = useSettings();
   const isRtl = i18n.language.split('-')[0] === 'ar';
-  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
 
   const { data: response, isLoading, error } = useTeacherProfile();
-  const { data: withdrawalsResponse, isLoading: isWithdrawalsLoading } = useWithdrawals();
-  const { mutateAsync } = useWithdrawRequest();
   // const updateMeetingMutation = useUpdateMeetingLink();
 
   // const [isEditingMeeting, setIsEditingMeeting] = useState(false);
@@ -30,7 +25,7 @@ export default function TeacherProfile() {
   // const [isCopied, setIsCopied] = useState(false);
 
 
-  if (isLoading || isWithdrawalsLoading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Spin size="large" />
@@ -60,24 +55,9 @@ export default function TeacherProfile() {
     phone: teacher?.phone || (teacher as any)?.user?.phone || '',
     title: isRtl ? 'معلم' : 'Teacher',
     hourPrice: teacher?.hourPrice || (teacher as any)?.hour_price || 0,
-    groupPrice: teacher?.groupPrice || (teacher as any)?.group_price || 0 
+    groupPrice: teacher?.groupPrice || (teacher as any)?.group_price || 0
   };
 
-  // Financial Stats
-  const withdrawals = withdrawalsResponse?.data?.withdrawals || [];
-  const financialInfo = {
-    pendingBalance: balance,
-    totalWithdrawn: withdrawals
-      ?.filter((w: any) => w.status === 'completed')
-      .reduce((sum: number, w: any) => sum + w.amount, 0) || 0,
-    transactions: withdrawals.map((w: any) => ({
-      id: w.id,
-      type: isRtl ? 'طلب سحب' : 'Withdrawal Request',
-      amount: w.amount,
-      date: new Date(w.createdAt).toLocaleDateString(isRtl ? 'ar-EG' : 'en-US'),
-      status: w.status
-    }))
-  };
 
   // Quick Stats
   const stats = [
@@ -86,32 +66,8 @@ export default function TeacherProfile() {
     { label: isRtl ? 'الحصص' : 'Sessions', value: (apiStats?.totalSessions ?? 0).toString(), icon: Clock },
   ];
 
-  const handleWithdraw = (amount: number) => {
-    mutateAsync({ amount })
-    setIsWithdrawModalOpen(false);
-  };
 
-  // const handleStartEdit = () => {
-  //   setNewMeetingLink(teacher.meeting_link || '');
-  //   setIsEditingMeeting(true);
-  // };
 
-  // const handleSaveMeeting = async () => {
-  //   try {
-  //     await updateMeetingMutation.mutateAsync({ meeting_link: newMeetingLink });
-  //     setIsEditingMeeting(false);
-  //   } catch (e) {
-  //     // Handled by hook onError
-  //   }
-  // };
-
-  // const handleCopyLink = () => {
-  //   if (teacher.meeting_link) {
-  //     navigator.clipboard.writeText(teacher.meeting_link);
-  //     setIsCopied(true);
-  //     setTimeout(() => setIsCopied(false), 2000);
-  //   }
-  // };
 
 
   return (
@@ -150,11 +106,11 @@ export default function TeacherProfile() {
               <div className="space-y-4 pt-4 border-t border-gray-50">
                 <div className="flex items-center gap-3 text-gray-700">
                   <Coins className="w-5 h-5 text-gray-400" />
-                  <span className="text-sm font-medium"> {isRtl?"سعر الساعة : " : "Hour Price :"}{teacherInfo.hourPrice} {currencySymbol}</span>
+                  <span className="text-sm font-medium"> {isRtl ? "سعر الساعة : " : "Hour Price :"}{teacherInfo.hourPrice} {currencySymbol}</span>
                 </div>
-                 <div className="flex items-center gap-3 text-gray-700">
+                <div className="flex items-center gap-3 text-gray-700">
                   <Coins className="w-5 h-5 text-gray-400" />
-                  <span className="text-sm font-medium">{isRtl?"سعر المجموعة : " : "Group Price : "} {teacherInfo.groupPrice} {currencySymbol}</span>
+                  <span className="text-sm font-medium">{isRtl ? "سعر المجموعة : " : "Group Price : "} {teacherInfo.groupPrice} {currencySymbol}</span>
                 </div>
                 <div className="flex items-center gap-3 text-gray-700">
                   <Mail className="w-5 h-5 text-gray-400" />
@@ -295,15 +251,6 @@ export default function TeacherProfile() {
                 <Wallet className="w-6 h-6" style={{ color: settings.primaryColor }} />
                 {isRtl ? 'الرصيد والحساب' : 'Financial Balance'}
               </h2>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setIsWithdrawModalOpen(true)}
-                  className="px-4 py-2 text-white rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-primary/20"
-                  style={{ backgroundColor: settings.primaryColor }}
-                >
-                  {isRtl ? 'طلب سحب رصيد' : 'Withdrawal Request'}
-                </button>
-              </div>
             </div>
 
             <div className="bg-gradient-to-br from-gray-50 to-white p-8 rounded-2xl border border-gray-100 mb-8 text-center relative overflow-hidden">
@@ -316,30 +263,6 @@ export default function TeacherProfile() {
               {/* Decorative elements */}
               <div className="absolute top-0 right-0 w-32 h-32 bg-gray-100 rounded-full -mr-16 -mt-16 opacity-20"></div>
               <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full -ml-12 -mb-12 opacity-30" style={{ backgroundColor: settings.primaryColor + '20' }}></div>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="text-sm font-bold text-gray-900 mb-4">{isRtl ? 'أحدث المعاملات' : 'Recent Transactions'}</h3>
-              {financialInfo.transactions.map((tx) => (
-                <div key={tx.id} className="flex justify-between items-center p-4 bg-gray-50/50 rounded-xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${tx.amount > 1000 ? 'bg-green-100 text-green-600' : 'bg-primary-100 text-blue-600'}`}>
-                      {tx.amount > 1000 ? <ArrowUpRight className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
-                    </div>
-                    <div>
-                      <p className="font-bold text-sm text-gray-900">{tx.type}</p>
-                      <p className="text-xs text-gray-500" dir="ltr">{tx.date}</p>
-                    </div>
-                  </div>
-                  <span className={`font-bold ${tx.status === 'pending' ? 'text-orange-500' : tx.status === 'completed' ? 'text-green-600' : 'text-red-600'}`}>
-                    {tx.status}
-                  </span>
-                  <span className={`font-bold ${tx.amount > 1000 ? 'text-green-600' : 'text-gray-900'}`}>
-                    +{currencySymbol}{tx.amount.toLocaleString()}
-                  </span>
-
-                </div>
-              ))}
             </div>
           </div>
 
@@ -361,15 +284,6 @@ export default function TeacherProfile() {
 
         </div>
       </div>
-
-      <WithdrawalModal
-        isOpen={isWithdrawModalOpen}
-        onClose={() => setIsWithdrawModalOpen(false)}
-        balance={balance}
-        onWithdraw={handleWithdraw}
-        isRtl={isRtl}
-        settings={settings}
-      />
     </div>
   );
 }

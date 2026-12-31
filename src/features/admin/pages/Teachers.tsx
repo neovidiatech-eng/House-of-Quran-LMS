@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, lazy, useCallback, Suspense } from 'react';
-import { Search, Eye, Pencil, Trash2, Plus, Users, UserCheck, UserX, Copy, Check } from 'lucide-react';
+import { Search, Eye, Pencil, Trash2, Plus, Users, UserCheck, UserX, Copy, Check, Wallet } from 'lucide-react';
+import { getStoredPermissions, hasPermission } from '../../../utils/auth';
 import WhatsAppPhone from '../../../components/ui/WhatsAppPhone';
 // import AddTeacherModal from '../../../components/modals/AddTeacherModal';
 // import ViewTeacherModal from '../../../components/modals/ViewTeacherModal';
@@ -17,6 +18,7 @@ import { TableSkeleton } from '../../../components/ui/CustomSkeleton';
 const AddTeacherModal = lazy(() => import('../../../components/modals/AddTeacherModal'));
 const ViewTeacherModal = lazy(() => import('../../../components/modals/ViewTeacherModal'));
 const EditTeacherModal = lazy(() => import('../../../components/modals/EditTeacherModal'));
+const ZeroTeacherBalanceModal = lazy(() => import('../../../components/modals/ZeroTeacherBalanceModal'));
 
 
 export default function Teachers() {
@@ -24,6 +26,10 @@ export default function Teachers() {
   const language = i18n.language.split('-')[0];
   const role = localStorage.getItem('role');
   const isSuperAdmin = role === 'super_admin';
+  const permissions = getStoredPermissions();
+  const canZeroBalance = hasPermission('teachers', 'zeroing_balance', role, permissions)
+    || permissions.some(permission => permission.code?.toUpperCase() === 'TEACHERS_ZEROING_BALANCE');
+  const [balanceTeacher, setBalanceTeacher] = useState<Teacher | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -416,6 +422,17 @@ export default function Teachers() {
                           >
                             <Pencil className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
                           </button>
+                          {canZeroBalance && (
+                            <button
+                              type="button"
+                              onClick={() => setBalanceTeacher(teacher)}
+                              title={t('zeroTeacherBalance.title')}
+                              aria-label={t('zeroTeacherBalance.title')}
+                              className="p-2 hover:bg-amber-50 rounded-lg transition-colors group"
+                            >
+                              <Wallet className="w-4 h-4 text-gray-400 group-hover:text-amber-700" />
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDeleteTeacher(teacher.id)}
                             className="p-2 hover:bg-red-50 rounded-lg transition-colors group"
@@ -446,6 +463,9 @@ export default function Teachers() {
 
       {/* Modals wrapped in Suspense */}
       <Suspense fallback={null}>
+        {balanceTeacher && (
+          <ZeroTeacherBalanceModal teacher={balanceTeacher} onClose={() => setBalanceTeacher(null)} />
+        )}
         {isAddModalOpen && (
           <AddTeacherModal
             isOpen={isAddModalOpen}

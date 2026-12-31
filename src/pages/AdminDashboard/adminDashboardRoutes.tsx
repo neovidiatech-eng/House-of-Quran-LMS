@@ -28,7 +28,6 @@ import {
   Bell
 
 } from 'lucide-react';
-import TransactionRequests from "../../features/admin/pages/TransactionRequests";
 
 export interface RouteConfig {
   id: string;
@@ -80,7 +79,7 @@ const RanksPage = lazyWithRetry(() => import("../../features/admin/pages/Ranks")
 const NotificationsPage = lazyWithRetry(() => import("../../features/admin/pages/Notifications"));
 
 const ModeratorsPage = lazyWithRetry(() => import("../../features/admin/pages/ModeratorsRequests"));
-const MonthlyReportsPage = lazyWithRetry(() => import("../MonthlyReportsPage"))
+const MonthlyReportsPage = lazyWithRetry(() => import("../MonthlyReportsPage"));
 
 export const adminDashboardRoutes: RouteConfig[] = [
   {
@@ -321,14 +320,6 @@ export const adminDashboardRoutes: RouteConfig[] = [
         icon: Repeat,
         path: "transactions",
         element: <TransactionsPage />,
-      },
-
-      {
-        id: "transaction-requests",
-        label: "TransactionRequests",
-        icon: FileQuestion,
-        path: "transaction-requests",
-        element: <TransactionRequests />,
       }
     ],
   },

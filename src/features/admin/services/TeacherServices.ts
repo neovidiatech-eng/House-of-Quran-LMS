@@ -6,6 +6,12 @@ export interface GetTeachersParams {
     search?: string;
 }
 
+export const zeroTeacherBalance = async ({ id, notes }: { id: string; notes?: string }) => {
+    const note = notes?.trim();
+    const response = await api.patch(`/teachers/zeroing-balance/${id}`, note ? { notes: note } : {});
+    return response.data;
+};
+
 export const getTeacher = async (params: GetTeachersParams = {}): Promise<TeachersData> => {
     const { search, page } = params;
     const queryParams: Record<string, string | number> = {};

@@ -83,43 +83,24 @@ export default function Students() {
   const isModerator = role === 'moderator' || role === 'supervisor';
 
   const { data: adminApiResponse, isLoading: adminLoading } = useStudents(studentsQueryParams, { enabled: !isModerator });
-  const { data: adminAllStudentsResponse } = useStudents({ limit: 1000 }, { enabled: !isModerator });
   
-  const { data: modApiResponse, isLoading: modLoading } = useStudentsModerators({ enabled: isModerator });
+  const { data: modApiResponse, isLoading: modLoading } = useStudentsModerators({ enabled: isModerator }, studentsQueryParams);
 
   const apiResponse: any = isModerator ? modApiResponse : adminApiResponse;
   const isLoading = isModerator ? modLoading : adminLoading;
-  const allStudentsResponse: any = isModerator ? modApiResponse : adminAllStudentsResponse;
 
   const studentsList: Student[] = useMemo(() => {
     if (isModerator) {
-      const items = apiResponse?.data?.students?.items || [];
-      return items.map((i: any) => i.student).filter(Boolean);
+      return modApiResponse?.data.students.items ?? [];
     } else {
       const rawData: any = apiResponse?.data?.studentsData || apiResponse?.data;
       return Array.isArray(rawData) ? rawData : (rawData?.students || rawData?.data || []);
     }
-  }, [apiResponse, isModerator]);
-  const pagination = apiResponse?.data?.pagination;
+  }, [apiResponse, isModerator, modApiResponse]);
+  const pagination = isModerator ? modApiResponse?.data.students.pagination : adminApiResponse?.data.pagination;
   const activeItems = apiResponse?.data?.activeCount ?? 0;
   const inactiveItems = apiResponse?.data?.inactiveCount ?? 0;
   const unPaidItems = apiResponse?.data?.unpaidCount??0;
-
-  const allStudentsList: Student[] = useMemo(() => {
-    if (isModerator) {
-      const items = allStudentsResponse?.data?.students?.items || [];
-      return items.map((i: any) => i.student).filter(Boolean);
-    } else {
-      const allRawData: any = allStudentsResponse?.data?.studentsData || allStudentsResponse?.data;
-      return Array.isArray(allRawData) ? allRawData : (allRawData?.students || allRawData?.data || []);
-    }
-  }, [allStudentsResponse, isModerator]);
-
-
-
-  const studentsWithNoPlansCount = useMemo(() => {
-    return allStudentsList.filter((student) => !student.planId).length;
-  }, [allStudentsList]);
 
   const totalItems = pagination?.totalItems ?? studentsList.length;
   const totalPages = pagination?.totalPages ?? 1;
@@ -175,15 +156,6 @@ export default function Students() {
       valueColor: 'text-orange-600',
     },
     {
-      id: 'studentsWithNoPlans',
-      label: t('studentsWithNoPlans'),
-      value: studentsWithNoPlansCount,
-      icon: ClipboardList,
-      bgColor: 'bg-purple-50',
-      iconColor: 'text-purple-600',
-      valueColor: 'text-purple-600',
-    },
-    {
       id:'studentsWithUnpaid',
       label:t('studentsWithUnpaid'),
       value:unPaidItems,
@@ -192,7 +164,7 @@ export default function Students() {
       iconColor:'text-red-600',
       valueColor:'text-red-600',
     }
-  ], [totalItems, activeItems, inactiveItems, studentsWithNoPlansCount, unPaidItems,t]);
+  ], [totalItems, activeItems, inactiveItems, unPaidItems,t]);
 
 
   const grades = [
@@ -295,7 +267,7 @@ export default function Students() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {stats.map((stat) => {
           const isClickable = stat.id === 'total' || stat.id === 'active' || stat.id === 'inactive' || stat.id === 'studentsWithUnpaid';
           const isSelected =

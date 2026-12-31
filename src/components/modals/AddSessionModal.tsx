@@ -82,8 +82,7 @@ export default function AddSessionModal({
 
   const studentsList: Student[] = useMemo(() => {
     if (isModerator) {
-      const items = students?.data?.students?.items || [];
-      return items.map((i: any) => i.student).filter(Boolean);
+      return students?.data?.students?.items || [];
     } else {
       return students?.data?.studentsData || students?.data?.students || students?.data || [];
     }

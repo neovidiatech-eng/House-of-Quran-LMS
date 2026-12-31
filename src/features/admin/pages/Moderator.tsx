@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, Eye , Plus, UserCheck, Users, CheckCircle, Pencil, Trash2 } from 'lucide-react';
+import { Search, Eye , Plus, UserCheck, CheckCircle, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import WhatsAppPhone from '../../../components/ui/WhatsAppPhone';
 import Pagination from '../../../components/ui/Pagination';
@@ -94,10 +94,7 @@ export default function ModeratorPage() {
   // Statistics
   const totalCount = allModerators.length;
   const activeCount = allModerators.filter((m) => m.user.status === 'active').length;
-  const totalAssignedStudents = allModerators.reduce(
-    (acc, curr) => acc + (curr.studentModerators?.length || 0),
-    0
-  );
+ 
 
   // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filteredModerators.length / itemsPerPage));
@@ -169,7 +166,7 @@ export default function ModeratorPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
             <UserCheck className="w-6 h-6" />
@@ -187,16 +184,6 @@ export default function ModeratorPage() {
           <div>
             <div className="text-2xl font-bold text-gray-900">{activeCount}</div>
             <div className="text-xs text-gray-500 font-medium">{t('activeModerators') || 'المشرفين النشطين'}</div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-            <Users className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-gray-900">{totalAssignedStudents}</div>
-            <div className="text-xs text-gray-500 font-medium">{t('assignedStudents') || 'الطلاب المسندين'}</div>
           </div>
         </div>
       </div>
